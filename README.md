@@ -1,21 +1,147 @@
 # Freelance CRM
 
-Independent React + shadcn dashboard, backed by local Supabase Auth and Edge Functions. See `AGENTS.md` for the database and outreach safeguards.
+An independent, owner-operated CRM for freelance software development opportunities. It brings lead dossiers, company and contact management, pipeline tracking, correspondence, follow-ups, and acquisition workflow monitoring into one private dashboard.
 
-## Local development
+## Features
 
-Use `/home/linuxbrew/.linuxbrew/bin/supabase` from the repository root. Start the local stack with `supabase start` (no `--remote`). The project ID is `freelance-crm-local`, API port 55421, database port 55422, Studio port 55423. The approved migration is versioned under `supabase/migrations/`.
+- **Acquisition dashboard** — pipeline, outreach activity, action queue, and workflow health.
+- **Lead management** — search and filter opportunities, review evidence, update qualification and next actions, and append notes.
+- **Companies and contacts** — maintain normalized records with duplicate protection.
+- **Correspondence and follow-ups** — review recorded communications, pause or cancel reminders, and manage suppression records.
+- **Workflow monitoring** — inspect recorded discovery and reply-monitor runs, results, errors, and activity history.
+- **Owner-only access** — Supabase Auth and a scoped Edge Function protect private CRM data.
 
-The protected snapshot lives in `.local/snapshot/`. The manifest holds counts and fingerprints from a read-only source export. Run `python3 scripts/restore-snapshot.py` against an empty migrated local target, or `python3 scripts/restore-snapshot.py --verify-only` to compare existing records. Access to Docker is required. The script refuses any target except the named CRM local container on the expected port.
+## Architecture
 
-Provision the local owner account using `python3 scripts/setup-local-owner.py`, which writes ignored credential and environment files. The browser only gets the local publishable key. Start the Edge Function with `supabase functions serve crm --env-file supabase/functions/.env` and the frontend with `cd frontend && npm run dev`.
+```mermaid
+flowchart LR
+    Browser[React dashboard] --> Auth[Supabase Auth]
+    Browser --> Edge[CRM Edge Function]
+    Edge --> Auth
+    Edge --> DB[(Private PostgreSQL CRM)]
+```
 
-Open http://127.0.0.1:5173 and use the local owner credentials in `.local/owner-login.json`.
+| Layer | Technology |
+| --- | --- |
+| Frontend | React, TypeScript, Vite |
+| UI | shadcn/ui, Tailwind CSS, Lucide |
+| API | Supabase Edge Functions, TypeScript |
+| Authentication | Supabase Auth |
+| Database | PostgreSQL on Supabase |
+| Regression tests | Node.js test runner, PGlite |
 
-## Verification
+## Repository structure
 
-`cd frontend && npm run build && npm run lint`. Check the local snapshot fingerprints before performing any local write tests. The Edge Function denies non-owner and anonymous requests, refuses a nonlocal database target, and uses the scoped `crm_edge_api` role for CRM queries. No outreach sending or automation execution endpoints exist. Live workflow configuration and all production changes require separate approval.
+```text
+frontend/                  React dashboard and regression tests
+supabase/
+  config.jsonc             Independent local Supabase configuration
+  functions/crm/           Authenticated CRM API and acquisition queries
+  migrations/              Reviewed, versioned database migrations
+  proposals/               Exact reviewed migration SQL
+scripts/                   Local owner, restore and API verification tools
+docs/                      Migration verification notes
+AGENTS.md                  Project and database protection rules
+```
 
-Run `cd frontend && npm run test:acquisition` for the independent synthetic acquisition regression suite. Run `python3 scripts/smoke-local.py` while the local Edge Function is serving to verify owner authorization, record management and suppression behavior using disposable records. The smoke test verifies the snapshot fingerprints after cleanup.
+## Getting started
 
-See [local migration verification](docs/local-migration-verification.md) for the recorded migration and verification results.
+### Prerequisites
+
+- Node.js 26 and npm (the versions used for local verification)
+- Python 3
+- Docker Engine or Docker Desktop
+- Supabase CLI 3.8 or a compatible version
+
+The existing Linux development setup installs Supabase at `/home/linuxbrew/.linuxbrew/bin/supabase`. The local owner and smoke-test scripts currently expect that path.
+
+### 1. Clone the repository and install dependencies
+
+```bash
+git clone git@github.com:khaldounalhalabi/CRM.git
+cd CRM
+npm --prefix frontend ci
+```
+
+### 2. Start local Supabase
+
+```bash
+supabase start
+```
+
+Run the command from the repository root. The independent project ID is `freelance-crm-local`, and the reviewed CRM migration is applied to the local database.
+
+### 3. Create the local owner account
+
+```bash
+python3 scripts/setup-local-owner.py
+```
+
+This provisions an independent owner account and writes the local login credentials to `.local/owner-login.json`. It also configures the frontend's local publishable key and the Edge Function's owner identity. These files are ignored by Git.
+
+### 4. Start the API and dashboard
+
+Run each command in its own terminal.
+
+```bash
+# From the repository root
+supabase functions serve crm --env-file supabase/functions/.env
+```
+
+```bash
+# From the repository root
+npm --prefix frontend run dev
+```
+
+Sign in using the credentials generated in step 3.
+
+| Local service | Address |
+| --- | --- |
+| CRM dashboard | [127.0.0.1:5173](http://127.0.0.1:5173) |
+| Supabase API | [127.0.0.1:55421](http://127.0.0.1:55421) |
+| Supabase Studio | [127.0.0.1:55423](http://127.0.0.1:55423) |
+| PostgreSQL | `127.0.0.1:55422` |
+
+## Data migration and verification
+
+A fresh installation starts with the CRM schema and an empty database. An authorized migration rehearsal can restore a protected, separately supplied snapshot under `.local/snapshot/`. The private source records and manifest are deliberately excluded from the repository.
+
+The restore script verifies the local container identity and imports records transactionally into an empty migrated target.
+
+```bash
+# Requires a protected snapshot and an empty, migrated local database
+python3 scripts/restore-snapshot.py
+
+# Compare the current local records with the snapshot manifest
+python3 scripts/restore-snapshot.py --verify-only
+```
+
+The standalone schema and data migration have been verified through two clean local restores, including record fingerprints, database constraints, indexes, and access permissions. See the [migration verification report](docs/local-migration-verification.md).
+
+## Tests
+
+```bash
+npm --prefix frontend run build
+npm --prefix frontend run lint
+npm --prefix frontend run test:acquisition
+```
+
+The acquisition tests use an isolated synthetic database fixture. They cover permission restrictions, pipeline filtering, follow-up eligibility, weekly metrics, and lead dossiers.
+
+With the local stack running and the protected snapshot restored, run the API smoke suite to check authentication, mutations, deduplication, and suppression behavior. Disposable test records are cleaned up and the snapshot is reconciled afterward.
+
+```bash
+python3 scripts/smoke-local.py
+```
+
+## Security and operations
+
+- The `freelance_crm` schema is private. The browser uses a publishable key and an authenticated Edge Function; database credentials stay server-side.
+- The API validates the local owner identity and restricts writes through a scoped database role.
+- Automated outreach and follow-up sending are disabled. The dashboard monitors existing external workflows, and user-reviewed CRM actions update local records.
+- Real CRM snapshots, credentials, local environment files, and Supabase CLI link state are excluded from Git.
+- Database migration and deployment are governed by the schema-freeze and owner-approval rules in [AGENTS.md](AGENTS.md).
+
+## Project status
+
+The local standalone CRM is implemented and verified. Production deployment, migration cutover, and changes to existing scheduled workflows require a separate owner-approved plan.
