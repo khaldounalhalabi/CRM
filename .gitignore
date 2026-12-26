@@ -1,0 +1,11 @@
+# Local-only secrets and migration rehearsal material
+**/.env
+**/.env.*
+!**/.env.example
+supabase/.temp/
+supabase/.branches/
+supabase/functions/.env
+.local/
+*.dump
+*.backup
+__pycache__/
