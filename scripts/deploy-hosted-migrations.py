@@ -11,15 +11,15 @@ import shutil
 import subprocess
 import tempfile
 
+from supabase_output import POLICY_QUERY, records, verify_policy as validate_policy
+
 PROJECT = "ufwbalwhmixefgtdijzp"
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL_BASELINE = "20261226153237_crm_baseline.sql"
 HOSTED_BASELINE = "20261226184934_hosted_crm_baseline.sql"
 HOSTED_HASH = "372828520eb48dd6848e4553d5e837f0da65fed0cdbb32b6fd3e2d0048e6153a"
 MIGRATION_NAME = re.compile(r"[0-9]{14}_[a-zA-Z0-9_-]+\.sql")
-POLICY_QUERY = """select value->>'enabled' as enabled,
-value->>'explicit_owner_approval_required' as approval_required
-from freelance_crm.settings where key='schema_change_policy'"""
+
 
 
 def digest(path):
@@ -73,17 +73,20 @@ def cli(workdir, *args, capture=False):
 
 def verify_policy(workdir):
     result = json.loads(cli(workdir, "db", "query", "--read-only", "--output-format=json", POLICY_QUERY, capture=True))
-    if result["rows"] != [{"enabled": "true", "approval_required": "true"}]:
-        raise ValueError("The live CRM schema freeze could not be verified.")
+    validate_policy(result)
 
 
 def pending_versions(workdir, files):
     result = json.loads(cli(workdir, "migration", "list", "--output-format=json", capture=True))
-    target = result["target"]
-    if target["project_ref"] != PROJECT or target["environment"] != "production":
-        raise ValueError("Unexpected Supabase target.")
-    remote = {row["remote"] for row in result["migrations"] if row["remote"]}
-    local = {row["local"] for row in result["migrations"] if row["local"]}
+    # The CLI is always invoked with the fixed CRM project reference; newer
+    # output includes additional target metadata while older output is a list.
+    if isinstance(result, dict):
+        target = result["target"]
+        if target["project_ref"] != PROJECT or target["environment"] != "production":
+            raise ValueError("Unexpected Supabase target.")
+    rows = records(result, "migrations")
+    remote = {row["remote"] for row in rows if row["remote"]}
+    local = {row["local"] for row in rows if row["local"]}
     if local != set(files) or not remote.issubset(local) or HOSTED_BASELINE[:14] not in remote:
         raise ValueError("Hosted migration history is out of sync. Inspect it before deployment.")
     return local - remote

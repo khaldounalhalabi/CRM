@@ -34,6 +34,7 @@ jobs:
           npm --prefix frontend run lint
           npm --prefix frontend run build
           npm --prefix frontend run test:acquisition
+          python3 scripts/test_supabase_output.py
       - uses: supabase/setup-cli@v1
         with:
           version: '3.8.0'
@@ -46,7 +47,7 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
-          supabase db query --remote=ufwbalwhmixefgtdijzp --read-only --output-format=json "select value->>'enabled' as enabled,value->>'explicit_owner_approval_required' as approval_required from freelance_crm.settings where key='schema_change_policy'" | python3 -c 'import json,sys; assert json.load(sys.stdin)["rows"] == [{"enabled":"true","approval_required":"true"}], "The live CRM schema freeze could not be verified"'
+          supabase db query --remote=ufwbalwhmixefgtdijzp --read-only --output-format=json "$(python3 scripts/supabase_output.py policy-query)" | python3 scripts/supabase_output.py policy
       - name: Deploy exact approved migrations
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
@@ -61,7 +62,7 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
-          supabase functions list --remote=ufwbalwhmixefgtdijzp --output-format=json | python3 -c 'import json,sys; functions=json.load(sys.stdin)["functions"]; assert any(f["slug"] == "crm" and f["status"] == "ACTIVE" and f["verify_jwt"] is True for f in functions), "CRM function is not active with JWT verification"'
+          supabase functions list --remote=ufwbalwhmixefgtdijzp --output-format=json | python3 scripts/supabase_output.py functions
           python3 - <<'PY'
           import urllib.request
           url = 'https://ufwbalwhmixefgtdijzp.supabase.co/functions/v1/crm'
