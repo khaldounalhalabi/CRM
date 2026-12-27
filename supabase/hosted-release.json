@@ -1,0 +1,20 @@
+{
+  "project_id": "freelance-crm-production",
+  "api": {
+    "schemas": ["public", "graphql_public", "freelance_crm"]
+  },
+  "auth": {
+    "site_url": "https://crm.khaldoun.site",
+    "additional_redirect_urls": [
+      "https://crm.khaldoun.site",
+      "https://crm.khaldoun.site/auth/callback",
+      "https://crm.khaldoun.site/reset-password",
+      "https://crm-khaldounalhalabis-projects.vercel.app",
+      "https://crm-khaldounalhalabis-projects.vercel.app/auth/callback",
+      "https://crm-khaldounalhalabis-projects.vercel.app/reset-password"
+    ],
+    "enable_signup": false,
+    "enable_anonymous_sign_ins": false,
+    "email": { "double_confirm_changes": true }
+  }
+}

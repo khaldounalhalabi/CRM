@@ -35,6 +35,11 @@ jobs:
           npm --prefix frontend run build
           npm --prefix frontend run test:acquisition
           python3 scripts/test_supabase_output.py
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.1.4
+      - name: Type-check Edge Functions
+        run: deno check --no-lock supabase/functions/crm*/index.ts
       - uses: supabase/setup-cli@v1
         with:
           version: '3.8.0'
@@ -48,30 +53,45 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
           supabase db query --remote=ufwbalwhmixefgtdijzp --read-only --output-format=json "$(python3 scripts/supabase_output.py policy-query)" | python3 scripts/supabase_output.py policy
+      - name: Verify the single-user Auth contract
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          supabase db query --remote=ufwbalwhmixefgtdijzp --read-only --output-format=json "$(python3 scripts/supabase_output.py single-user-query)" | python3 scripts/supabase_output.py single-user
+      - name: Check approved hosted configuration
+        env:
+          APPROVED_CONFIG: ${{ vars.CRM_APPROVED_CONFIG }}
+        run: python3 scripts/deploy-hosted-config.py
       - name: Deploy exact approved migrations
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
           APPROVED_MIGRATIONS: ${{ vars.CRM_APPROVED_MIGRATIONS }}
         run: python3 scripts/deploy-hosted-migrations.py --apply
-      - name: Deploy CRM Edge Function
+      - name: Apply exact approved hosted configuration
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: supabase functions deploy crm --remote=ufwbalwhmixefgtdijzp --use-api --yes
-      - name: Verify deployed Edge Function
+          APPROVED_CONFIG: ${{ vars.CRM_APPROVED_CONFIG }}
+        run: python3 scripts/deploy-hosted-config.py --apply
+      - name: Deploy CRM Edge Functions
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: supabase functions deploy crm crm-overview crm-lead-insights crm-search crm-update-lead crm-change-follow-up crm-add-suppression --remote=ufwbalwhmixefgtdijzp --use-api --yes
+      - name: Verify deployed Edge Functions
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
           supabase functions list --remote=ufwbalwhmixefgtdijzp --output-format=json | python3 scripts/supabase_output.py functions
           python3 - <<'PY'
           import urllib.request
-          url = 'https://ufwbalwhmixefgtdijzp.supabase.co/functions/v1/crm'
-          for origin in ('https://crm.khaldoun.site', 'https://crm-khaldounalhalabis-projects.vercel.app'):
-              request = urllib.request.Request(url, method='OPTIONS', headers={
-                  'Origin': origin, 'Access-Control-Request-Method': 'POST',
-                  'Access-Control-Request-Headers': 'authorization,apikey,content-type,x-client-info',
-              })
-              with urllib.request.urlopen(request, timeout=15) as result:
-                  assert result.status == 204 and result.headers.get('Access-Control-Allow-Origin') == origin, origin
-              print(f'CORS verified: {origin}')
+          base = 'https://ufwbalwhmixefgtdijzp.supabase.co/functions/v1/'
+          for function in ('crm', 'crm-overview', 'crm-lead-insights', 'crm-search', 'crm-update-lead', 'crm-change-follow-up', 'crm-add-suppression'):
+              for origin in ('https://crm.khaldoun.site', 'https://crm-khaldounalhalabis-projects.vercel.app'):
+                  request = urllib.request.Request(base + function, method='OPTIONS', headers={
+                      'Origin': origin, 'Access-Control-Request-Method': 'POST',
+                      'Access-Control-Request-Headers': 'authorization,apikey,content-type,x-client-info',
+                  })
+                  with urllib.request.urlopen(request, timeout=15) as result:
+                      assert result.status == 204 and result.headers.get('Access-Control-Allow-Origin') == origin, function
+                  print(f'CORS verified: {function} {origin}')
           PY

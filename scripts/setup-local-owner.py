@@ -63,8 +63,8 @@ def main():
         raise SystemExit(f'Local owner login verification failed (HTTP {error.code}).')
     if session['user']['id'] != account['id']:
         raise SystemExit('Local owner identity differs from saved credentials.')
-    private_write(ROOT / 'frontend' / '.env.local', f'VITE_SUPABASE_URL={LOCAL_API}\nVITE_SUPABASE_PUBLISHABLE_KEY={public}\n')
-    private_write(ROOT / 'supabase' / 'functions' / '.env', f'CRM_OWNER_ID={account["id"]}\n')
+    private_write(ROOT / 'frontend' / '.env.development.local', f'VITE_SUPABASE_URL={LOCAL_API}\nVITE_SUPABASE_PUBLISHABLE_KEY={public}\n')
+    private_write(ROOT / 'supabase' / 'functions' / '.env', f'CRM_OWNER_ID={account["id"]}\nCRM_ALLOWED_ORIGINS=http://127.0.0.1:5173,http://localhost:5173\nCRM_LOCAL_DB_HOST=supabase_db_freelance-crm-local\nCRM_LOCAL_DB_PORT=55422\n')
     print('Local owner verified. Credentials are in .local/owner-login.json (owner-only permissions).')
 
 

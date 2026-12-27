@@ -17,8 +17,8 @@ import {
   weeklySql,
   windowSql,
   winsSql,
-} from "../../supabase/functions/crm/acquisition-queries.ts";
-import { CLOSED } from "../../supabase/functions/crm/acquisition-statuses.ts";
+} from "../../supabase/functions/_shared/acquisitionQueries.ts";
+import { CLOSED } from "../../supabase/functions/_shared/acquisitionStatuses.ts";
 
 const db = await PGlite.create();
 const id = (n: number) =>
@@ -46,7 +46,7 @@ before(async () => {
 
 after(async () => db.close());
 
-test("scoped reader sees only granted columns and browser roles cannot read the CRM", async () => {
+test("legacy scoped reader sees only its granted columns", async () => {
   await assert.rejects(
     db.query("select body_text from freelance_crm.messages"),
     /permission denied/,
