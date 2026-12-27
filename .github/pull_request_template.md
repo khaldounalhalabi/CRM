@@ -12,7 +12,12 @@ Describe the problem, proposed change, evidence, and affected CRM or acquisition
 
 - Exact versioned SQL files and SHA-256 digests (`sha256sum supabase/migrations/<filename>.sql`)
 - Affected objects and data, compatibility and validation
-- Owner must review the exact revision and record matching hashes in `CRM_APPROVED_MIGRATIONS` before merging
+- Owner review and merge of the exact PR revision authorizes deployment. Include hashes as review evidence.
+
+## Hosted configuration review (if applicable)
+
+- Exact configuration changes, affected services, security and rollback
+- Owner review and merge authorizes the reviewed configuration
 
 ## Workflow review (if applicable)
 

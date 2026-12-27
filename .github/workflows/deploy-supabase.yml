@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: supabase-crm-production
@@ -20,8 +21,23 @@ jobs:
     env:
       SUPABASE_TELEMETRY_DISABLED: '1'
     steps:
+      - name: Verify owner-merged pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+            | jq -er --arg sha "$GITHUB_SHA" '
+                map(select(.base.ref == "main" and .merged_at != null and .merge_commit_sha == $sha))
+                | if length == 1 then .[0].number
+                  else error("The release commit must be an owner-merged main-branch PR") end')
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" \
+            | jq -e --arg sha "$GITHUB_SHA" --arg owner "$GITHUB_REPOSITORY_OWNER" '
+                .merged == true and .base.ref == "main" and .merge_commit_sha == $sha and .merged_by.login == $owner' >/dev/null
+          echo "Owner-merged pull request #$pr authorizes this release."
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -58,20 +74,16 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
           supabase db query --remote=ufwbalwhmixefgtdijzp --read-only --output-format=json "$(python3 scripts/supabase_output.py single-user-query)" | python3 scripts/supabase_output.py single-user
-      - name: Check approved hosted configuration
-        env:
-          APPROVED_CONFIG: ${{ vars.CRM_APPROVED_CONFIG }}
+      - name: Validate hosted configuration scope
         run: python3 scripts/deploy-hosted-config.py
-      - name: Deploy exact approved migrations
+      - name: Deploy reviewed migrations
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-          APPROVED_MIGRATIONS: ${{ vars.CRM_APPROVED_MIGRATIONS }}
         run: python3 scripts/deploy-hosted-migrations.py --apply
-      - name: Apply exact approved hosted configuration
+      - name: Apply reviewed hosted configuration
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          APPROVED_CONFIG: ${{ vars.CRM_APPROVED_CONFIG }}
         run: python3 scripts/deploy-hosted-config.py --apply
       - name: Deploy CRM Edge Functions
         env:
