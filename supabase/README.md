@@ -1,7 +1,11 @@
-# Supabase
+# Supabase CRM
 
-This directory holds the local configuration for your Supabase project, along with the migrations, functions, and seed data you add over time. Commit it to version control, but leave out local CLI state such as `.temp/` and any file with secrets, like `functions/.env`.
+This directory contains the independent local Supabase configuration, reviewed baseline proposals, versioned migrations, and the CRM Edge Functions.
 
-Run `supabase --help` to see what the CLI can do, or read the [local development guide](https://supabase.com/docs/guides/local-development).
+- Ordinary CRM table operations use the Data API with authenticated RLS and narrow grants.
+- Critical mutations and complex acquisition queries use focused Edge Functions.
+- Database audit triggers preserve primary dashboard mutation history in the same transaction.
+- `functions/_shared/database.types.ts` is the generated database contract. Regenerate it from the independent local stack using `scripts/generate-database-types.py`.
+- `hosted-release.json` contains the owner-reviewed production configuration. The main-branch pipeline verifies its approval digest before applying it to the independent CRM project.
 
-[Supabase](https://supabase.com) is an open source Postgres development platform.
+Keep local CLI state, environment files, Auth credentials and protected snapshots out of Git. See the repository README and acquisition schema freeze for release boundaries.

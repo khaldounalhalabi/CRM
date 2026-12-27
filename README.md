@@ -1,180 +1,111 @@
 # Freelance CRM
 
-An independent, owner-operated CRM for freelance software development opportunities. It brings lead dossiers, company and contact management, pipeline tracking, correspondence, follow-ups, and acquisition workflow monitoring into one private dashboard.
-
-## Features
-
-- **Acquisition dashboard** — pipeline, outreach activity, action queue, and workflow health.
-- **Lead management** — search and filter opportunities, review evidence, update qualification and next actions, and append notes.
-- **Companies and contacts** — maintain normalized records with duplicate protection.
-- **Correspondence and follow-ups** — review recorded communications, pause or cancel reminders, and manage suppression records.
-- **Workflow monitoring** — inspect recorded discovery and reply-monitor runs, results, errors, and activity history.
-- **Owner-only access** — Supabase Auth and a scoped Edge Function protect private CRM data.
+An independent, single-user CRM for freelance acquisition. It tracks opportunities, companies, contacts, correspondence, follow-ups, suppression, and the health of the existing scheduled acquisition workflows.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    Browser[React dashboard] --> Auth[Supabase Auth]
-    Browser --> Edge[CRM Edge Function]
-    Edge --> Auth
-    Edge --> DB[(Private PostgreSQL CRM)]
+    Browser[React workspace] --> Auth[Supabase Auth]
+    Browser --> API[Supabase Data API]
+    Browser --> Edge[Focused Edge Functions]
+    API --> RLS[Authenticated RLS and grants]
+    RLS --> DB[(CRM PostgreSQL)]
+    Edge --> DB
+    DB --> Audit[Database audit triggers]
 ```
 
-| Layer | Technology |
+The frontend uses React, Vite, strict TypeScript, React Router, TanStack Query, shadcn UI and Zod. Ordinary table reads and supported inserts/updates use the generated, typed Supabase SDK. Complex reads and transactional commands use dedicated Edge Functions.
+
+The standalone application is intentionally single-user. Public registration and anonymous authentication are disabled, and data policies permit authenticated users. Column and operation grants preserve the CRM's supported write paths, and Edge Functions verify the configured owner UUID. Existing authorized SQL access for acquisition workflows is independent of the dashboard's Auth role.
+
+### Frontend conventions
+
+| Layer | Responsibility |
 | --- | --- |
-| Frontend | React, TypeScript, Vite |
-| UI | shadcn/ui, Tailwind CSS, Lucide |
-| API | Supabase Edge Functions, TypeScript |
-| Authentication | Supabase Auth |
-| Database | PostgreSQL on Supabase |
-| Regression tests | Node.js test runner, PGlite |
+| `app/` | Routes, providers and layouts |
+| `features/` | Pages and coordinated user workflows |
+| `entities/` | Per-table models, repository classes, query hooks, validation and UI |
+| `shared/` | Domain-independent Auth, Supabase SDK, UI and helpers |
 
-## Repository structure
+Each handwritten file exports one primary declaration. Direct entity types are derived from the generated database types; create and update form schemas use Zod, with inferred inputs and outputs. The shared abstract repository handles paginated reads and individual records. Concrete repositories own their supported mutations. TanStack Query hooks stay small and invalidate CRM queries after successful mutations.
 
-```text
-frontend/                  React dashboard and regression tests
-supabase/
-  config.jsonc             Independent local Supabase configuration
-  functions/crm/           Authenticated CRM API and acquisition queries
-  migrations/              Reviewed, versioned database migrations
-  proposals/               Exact reviewed migration SQL
-scripts/                   Local owner, restore and API verification tools
-docs/                      Migration verification notes
-AGENTS.md                  Project and database protection rules
-```
+Directories and routes use kebab-case; React components, classes and types use PascalCase; functions, hooks and validation schemas use camelCase. Keep comments concise. Database fields retain their original names. Generated Supabase types and shadcn compound components retain their generated exports.
 
-## Getting started
+### Edge Functions
 
-### Prerequisites
+| Function | Responsibility |
+| --- | --- |
+| `crm-overview` | Dashboard, queue and workflow aggregates |
+| `crm-lead-insights` | Filtered pipeline and lead dossier |
+| `crm-search` | Full-record search |
+| `crm-update-lead` | Lead edits and status transitions |
+| `crm-change-follow-up` | Pause or cancel a follow-up |
+| `crm-add-suppression` | Suppression and atomic follow-up cancellation |
+| `crm` | Compatibility route during rollout |
 
-- Node.js 26 and npm (the versions used for local verification)
-- Python 3
-- Docker Engine or Docker Desktop
-- Supabase CLI 3.8 or a compatible version
+Shared Edge modules handle authentication, target validation, transactions, error responses and audit context. Audit triggers record each primary dashboard mutation in the same transaction. Scheduled automation run logs and acquisition SQL access retain their existing behavior.
 
-The existing Linux development setup installs Supabase at `/home/linuxbrew/.linuxbrew/bin/supabase`. The local owner and smoke-test scripts currently expect that path.
+## Development
 
-### 1. Clone the repository and install dependencies
+Prerequisites: Node.js 26, npm, Docker, Python 3 and Supabase CLI 3.8.0. Use the independent local stack only.
 
 ```bash
-git clone git@github.com:khaldounalhalabi/CRM.git
-cd CRM
 npm --prefix frontend ci
-```
-
-### 2. Start local Supabase
-
-```bash
 supabase start
-```
-
-Run the command from the repository root. The independent project ID is `freelance-crm-local`, and the reviewed CRM migration is applied to the local database.
-
-### 3. Create the local owner account
-
-```bash
 python3 scripts/setup-local-owner.py
 ```
 
-This provisions an independent owner account and writes the local login credentials to `.local/owner-login.json`. It also configures the frontend's local publishable key and the Edge Function's owner identity. These files are ignored by Git.
-
-### 4. Start the API and dashboard
-
-Run each command in its own terminal.
+Run the following in separate terminals.
 
 ```bash
-# From the repository root
-supabase functions serve crm --env-file supabase/functions/.env
-```
-
-```bash
-# From the repository root
+supabase functions serve --env-file supabase/functions/.env
 npm --prefix frontend run dev
 ```
 
-Sign in using the credentials generated in step 3.
+The setup script writes the local Auth credentials to `.local/owner-login.json`, configures `frontend/.env.development.local`, and configures the local Edge Functions. All those files are ignored. Sign in at `http://127.0.0.1:5173` using the local credentials. Mailpit is available at `http://127.0.0.1:55424` for local confirmation and recovery mail. If local account credentials change through Profile, update the protected setup credentials before rerunning the setup script.
 
-| Local service | Address |
+| Local service | Port |
 | --- | --- |
-| CRM dashboard | [127.0.0.1:5173](http://127.0.0.1:5173) |
-| Supabase API | [127.0.0.1:55421](http://127.0.0.1:55421) |
-| Supabase Studio | [127.0.0.1:55423](http://127.0.0.1:55423) |
-| PostgreSQL | `127.0.0.1:55422` |
+| Frontend | 5173 |
+| API | 55421 |
+| PostgreSQL | 55422 |
+| Studio | 55423 |
+| Mailpit | 55424 |
 
-## Hosted CRM dashboard
+The baseline and subsequent migration files are versioned. The original CRM snapshot and historical verification are documented in [local migration verification](docs/local-migration-verification.md). Restore a separately supplied protected snapshot only during an explicitly authorized local rehearsal. The refactor's tests use synthetic data.
 
-The production CRM uses its own Supabase project (`ufwbalwhmixefgtdijzp`) with hosted Auth, private PostgreSQL and the deployed CRM Edge Function. The React frontend is deployed at [crm.khaldoun.site](https://crm.khaldoun.site) and can also run locally on demand. The protected `frontend/.env.hosted.local` selects the hosted endpoint and publishable key.
+### Generated database types
+
+With the independent local database running and migration history reconciled, run:
 
 ```bash
-npm --prefix frontend run dev -- --mode hosted
+python3 scripts/generate-database-types.py
 ```
 
-Sign in using the separate hosted owner account. Its generated credentials are stored in the protected, Git-ignored `.local/hosted-owner-login.json`. Local development uses the default mode and its independent local Supabase stack.
+This produces `supabase/functions/_shared/database.types.ts`, the single generated source of database types used by the frontend and Edge Functions. The generator never targets a hosted project.
 
-## Data migration and verification
-
-A fresh installation starts with the CRM schema and an empty database. An authorized migration rehearsal can restore a protected, separately supplied snapshot under `.local/snapshot/`. The private source records and manifest are deliberately excluded from the repository.
-
-The restore script verifies the local container identity and imports records transactionally into an empty migrated target.
+### Verification
 
 ```bash
-# Requires a protected snapshot and an empty, migrated local database
-python3 scripts/restore-snapshot.py
-
-# Compare the current local records with the snapshot manifest
-python3 scripts/restore-snapshot.py --verify-only
-```
-
-The standalone schema and data migration have been verified through two clean local restores, including record fingerprints, database constraints, indexes, and access permissions. See the [migration verification report](docs/local-migration-verification.md).
-
-## Tests
-
-```bash
-npm --prefix frontend run build
 npm --prefix frontend run lint
+npm --prefix frontend run build
 npm --prefix frontend run test:acquisition
+python3 scripts/test_supabase_output.py
 ```
 
-The acquisition tests use an isolated synthetic database fixture. They cover permission restrictions, pipeline filtering, follow-up eligibility, weekly metrics, and lead dossiers.
+The SQL regression suite exercises both local and hosted baseline definitions using disposable PGlite databases. The isolated local integration procedure is described in the [refactor verification report](docs/production-refactor-verification.md).
 
-With the local stack running and the protected snapshot restored, run the API smoke suite to check authentication, mutations, deduplication, and suppression behavior. Disposable test records are cleaned up and the snapshot is reconciled afterward.
+## Production
 
-```bash
-python3 scripts/smoke-local.py
-```
+Production uses the independent hosted CRM and the Vercel deployment at [crm.khaldoun.site](https://crm.khaldoun.site). Configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in Vercel's production environment. Only the public URL and publishable or legacy anon key belong in the client. The build rejects server-side keys. Vercel must include source files outside the frontend root for the shared generated types.
 
-## Contributing through pull requests
+The frontend uses standard Vite development and production modes. The production Vite build uses `npm --prefix frontend run build`; Vercel rewrites deep links to the SPA entry point. Production Auth recovery and email changes require the reviewed redirect allowlist and working email delivery to the owner's mailbox.
 
-Codex and ChatGPT can prepare CRM features, Edge Function updates, workflow improvement proposals and database migrations independently on separate branches and open reviewable pull requests. Include the exact implementation, evidence, compatibility, tests and rollback. Migration PRs include SHA-256 digests for every proposed SQL file. Khaldoun reviews and merges the exact changes; the deployment pipeline applies approved migrations and then deploys functions. Direct production DDL or direct backend deployment by agents is forbidden. Agents must never merge their own PRs or push to `main`.
+### Owner-approved release
 
-This repository is public. Keep credentials, actual CRM data and private correspondence outside Git. For acquisition workflow changes involving private operating sources, submit a sanitized implementation or proposal with the exact non-sensitive changes and synchronization instructions. Live task configuration and schedules require owner-approved activation.
+The existing [Deploy Supabase CRM](https://github.com/khaldounalhalabi/CRM/actions/workflows/deploy-supabase.yml) workflow runs on owner pushes to `main`. It validates the frontend, checks the hosted schema freeze and migration ledger, applies approved exact SQL, applies the approved hosted configuration, deploys the explicitly listed functions, and verifies JWT protection and origins.
 
-## Supabase deployment pipeline
+Configure the existing `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD` Actions secrets. The token must have the configuration read/write and Edge secret/function permissions necessary for the reviewed release. The owner-controlled `CRM_APPROVED_MIGRATIONS` and `CRM_APPROVED_CONFIG` variables must match the reviewed SQL and configuration SHA-256 respectively. See the [refactor verification report](docs/production-refactor-verification.md) for the exact release and rollback sequence.
 
-Use [Deploy Supabase CRM](https://github.com/khaldounalhalabi/CRM/actions/workflows/deploy-supabase.yml) in GitHub Actions. Pushes to `main` by Khaldoun, including merged pull requests, trigger deployment. It retains the owner check, validates the frontend, targets the independent CRM project explicitly, serializes releases, applies approved pending migrations, and then deploys the CRM Edge Function.
-
-Configure these repository Actions secrets in Settings → Secrets and variables → Actions:
-
-| Secret | Purpose |
-| --- | --- |
-| `SUPABASE_ACCESS_TOKEN` | Supabase CLI token with the CRM project's database read and function deployment permissions, plus migration permissions when required. |
-| `SUPABASE_DB_PASSWORD` | Hosted CRM database password, required by the automated migration preflight. |
-
-For each new migration in `supabase/migrations/`, review the exact SQL, obtain Khaldoun's explicit approval and compute its digest with `sha256sum supabase/migrations/<filename>.sql`. Before merging, Khaldoun records the approved `filename.sql=sha256` pairs (space separated) in the repository Actions variable `CRM_APPROVED_MIGRATIONS` under Settings → Secrets and variables → Actions → Variables. The variable can be empty until a migration is needed. All pending migrations must match these independently recorded approvals; the same approvals may be retained after a partial release. If a migration is unapproved, the release stops before updating Supabase.
-
-The hosted database already has migration version `20261226184934` recorded. The deployment script stages the exact hosted baseline from `supabase/proposals/002_hosted_crm_baseline.sql` under this version and adds subsequent migration files. The original local-only baseline remains available for local development. The pipeline checks the live schema freeze and remote migration history before pushing, previews the changes, and checks both afterward. History mismatches stop the release for review.
-
-The workflow runs automatically on owner pushes and merges to `main`. Existing function secrets and owner identity are managed in Supabase. For functions, the pipeline verifies active JWT verification and both production CORS origins. Perform an authenticated dashboard smoke check after a deployment. If a release fails, inspect the logged stage and migration history before retrying. Any corrective migration requires exact approval.
-
-## Security and operations
-
-- The `freelance_crm` schema is private. The browser uses a publishable key and an authenticated Edge Function; database credentials stay server-side.
-- The API validates the configured owner identity and restricts writes through a scoped database role.
-- Automated outreach and follow-up sending are disabled. The dashboard monitors existing external workflows, and user-reviewed CRM actions update records in the explicitly selected environment.
-- Real CRM snapshots, credentials, local environment files, and Supabase CLI link state are excluded from Git.
-- Database migration and deployment are governed by the schema-freeze and owner-approval rules in [AGENTS.md](AGENTS.md).
-
-## Project status
-
-The local standalone CRM is implemented and verified. The hosted database migration reconciled all 668 source records across ten tables before the approved target freeze-setting update. Hosted authentication and the deployed Edge Function passed verification. Existing workflows have been redirected and resumed. Final scheduled-run verification and separately approved removal of the old portfolio schema remain pending.
+The database contract is protected by the acquisition project's Strict Database Schema Freeze. Agents may prepare and open PRs; production changes occur exclusively through Khaldoun's approved merge and pipeline. Keep credentials, actual CRM data and correspondence outside Git. Existing workflow schedules, acquisition policies, suppression history and manual outreach approvals remain authoritative.

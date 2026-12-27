@@ -1,0 +1,16 @@
+export const leadStatuses = [
+  "discovered",
+  "qualified",
+  "approved",
+  "awaiting_reply",
+  "interested",
+  "meeting",
+  "proposal",
+  "negotiation",
+  "won",
+  "lost",
+  "not_interested",
+  "unsubscribed",
+  "bounced",
+  "on_hold",
+] as const;

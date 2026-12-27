@@ -68,7 +68,7 @@ def clean(ids, suppression_email=None):
 
 
 def main():
-    env=dict(line.split('=',1) for line in (ROOT/'frontend'/'.env.local').read_text().splitlines() if '=' in line)
+    env=dict(line.split('=',1) for line in (ROOT/'frontend'/'.env.development.local').read_text().splitlines() if '=' in line)
     if env.get('VITE_SUPABASE_URL') != BASE: raise SystemExit('Refusing to test nonlocal API.')
     public=env['VITE_SUPABASE_PUBLISHABLE_KEY']
     owner=json.loads((ROOT/'.local'/'owner-login.json').read_text())

@@ -21,7 +21,7 @@ export default defineConfig([
   },
   // Generated shadcn components intentionally export hooks, variants and schemas.
   {
-    files: ['src/components/ui/{badge,button,sidebar,tabs,toggle}.tsx', 'src/components/data-table.tsx'],
+    files: ['src/shared/ui/*.tsx'],
     rules: { 'react-refresh/only-export-components': 'off' },
   },
 ])
