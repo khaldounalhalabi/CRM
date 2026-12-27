@@ -1,5 +1,9 @@
 import json
+import io
+import os
+import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 import importlib.util
@@ -11,6 +15,9 @@ from supabase_output import EXPECTED_POLICY, CRM_FUNCTIONS, verify_functions, ve
 spec = importlib.util.spec_from_file_location("migrations", Path(__file__).with_name("deploy-hosted-migrations.py"))
 migrations = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(migrations)
+config_spec = importlib.util.spec_from_file_location("hosted_config", Path(__file__).with_name("deploy-hosted-config.py"))
+hosted_config = importlib.util.module_from_spec(config_spec)
+config_spec.loader.exec_module(hosted_config)
 
 
 class DeploymentOutputTests(unittest.TestCase):
@@ -49,6 +56,42 @@ class DeploymentOutputTests(unittest.TestCase):
             with patch.object(migrations, "cli", return_value=json.dumps(payload)):
                 with self.assertRaises(ValueError):
                     migrations.pending_versions(Path("."), files)
+
+    def test_pending_migrations_apply_without_manual_approval_variables(self):
+        version = "20261227152644"
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / f"{version}_synthetic.sql"
+            path.write_text("select 1;\n")
+            with (
+                patch.dict(os.environ, {"SUPABASE_DB_PASSWORD": "synthetic-test"}, clear=True),
+                patch.object(sys, "argv", ["deploy-hosted-migrations.py", "--apply"]),
+                patch.object(migrations, "stage_migrations", return_value={version: path}),
+                patch.object(migrations, "verify_policy") as verify,
+                patch.object(migrations, "pending_versions", side_effect=[{version}, set()]),
+                patch.object(migrations, "cli") as cli,
+                redirect_stdout(io.StringIO()) as output,
+            ):
+                migrations.main()
+                self.assertEqual(verify.call_count, 2)
+                self.assertEqual([call.args[1:] for call in cli.call_args_list], [
+                    ("db", "push", "--skip-vault", "--dry-run"),
+                    ("db", "push", "--skip-vault", "--yes"),
+                ])
+                self.assertIn(migrations.digest(path), output.getvalue())
+
+    def test_hosted_configuration_scope_without_manual_approval_variable(self):
+        with patch.dict(os.environ, {}, clear=True):
+            raw, auth = hosted_config.validate_config()
+        self.assertFalse(auth["enable_signup"])
+        self.assertFalse(auth["enable_anonymous_sign_ins"])
+        config = json.loads(raw)
+        config["auth"]["enable_signup"] = True
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "config.json"
+            path.write_text(json.dumps(config))
+            with patch.object(hosted_config, "CONFIG", path):
+                with self.assertRaises(ValueError):
+                    hosted_config.validate_config()
 
 
 if __name__ == "__main__":

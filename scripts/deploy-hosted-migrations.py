@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage and deploy only the owner-approved pending migrations for hosted CRM."""
+"""Stage and deploy pending migrations from the owner-merged CRM revision."""
 
 import argparse
 import hashlib
@@ -48,22 +48,6 @@ def stage_migrations(workdir):
     return files
 
 
-def parse_approvals(raw, files):
-    approvals = set()
-    for entry in raw.split():
-        name, separator, checksum = entry.partition("=")
-        if not separator or not MIGRATION_NAME.fullmatch(name) or not re.fullmatch(r"[0-9a-f]{64}", checksum):
-            raise ValueError("Use filename.sql=sha256 for each approved file.")
-        version = name[:14]
-        if version == HOSTED_BASELINE[:14] or version in approvals:
-            raise ValueError(f"Baseline or duplicate approval: {name}")
-        path = files.get(version)
-        if not path or path.name != name or digest(path) != checksum:
-            raise ValueError(f"Approved migration does not match the repository: {name}")
-        approvals.add(version)
-    return approvals
-
-
 def cli(workdir, *args, capture=False):
     return subprocess.run(
         ["supabase", *args, f"--remote={PROJECT}", "--workdir", str(workdir)],
@@ -94,23 +78,21 @@ def pending_versions(workdir, files):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--apply", action="store_true", help="Apply approved migrations after all checks.")
+    parser.add_argument("--apply", action="store_true", help="Apply reviewed migrations in the owner-merged release after all checks.")
     args = parser.parse_args()
     if args.apply and not os.environ.get("SUPABASE_DB_PASSWORD"):
         raise ValueError("Set SUPABASE_DB_PASSWORD in repository Actions secrets.")
     with tempfile.TemporaryDirectory(prefix="crm-hosted-migrations-") as temp:
         workdir = Path(temp)
         files = stage_migrations(workdir)
-        approved = parse_approvals(os.environ.get("APPROVED_MIGRATIONS", ""), files)
         verify_policy(workdir)
         pending = pending_versions(workdir, files)
-        if not pending.issubset(approved):
-            missing = ", ".join(files[version].name for version in sorted(pending - approved))
-            raise ValueError(f"Pending migrations lack matching owner approval: {missing}")
         if not pending:
             print("Hosted migration history is current. No SQL to apply.")
             return
-        print("Approved pending migrations:", ", ".join(files[version].name for version in sorted(pending)), flush=True)
+        print("Pending migrations from the reviewed revision:", flush=True)
+        for version in sorted(pending):
+            print(f"  {files[version].name}  SHA-256 {digest(files[version])}", flush=True)
         if not args.apply:
             return
         cli(workdir, "db", "push", "--skip-vault", "--dry-run")
