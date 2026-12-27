@@ -1,12 +1,13 @@
--- PROPOSED LOCAL-ONLY CRM baseline and scoped API permissions.
--- Source: read-only catalog inventory of existing freelance_crm. No remote execution.
+-- PROPOSED HOSTED CRM baseline and scoped API permissions.
+-- Target: CRM / ufwbalwhmixefgtdijzp only.
+-- Source catalog rechecked: 10 tables, 37 constraints, 26 indexes; no drift.
+-- Execute only after the owner separately approves this exact SQL.
 BEGIN;
-CREATE ROLE portfolio_acquisition_reader NOLOGIN;
 CREATE ROLE crm_edge_api NOLOGIN;
 GRANT crm_edge_api TO postgres;
 CREATE SCHEMA freelance_crm;
 REVOKE ALL ON SCHEMA freelance_crm FROM PUBLIC, anon, authenticated, service_role;
-GRANT USAGE ON SCHEMA freelance_crm TO portfolio_acquisition_reader, crm_edge_api;
+GRANT USAGE ON SCHEMA freelance_crm TO crm_edge_api;
 
 CREATE TABLE freelance_crm."activities" (
   "id" uuid DEFAULT gen_random_uuid() NOT NULL,
@@ -197,24 +198,6 @@ ALTER TABLE freelance_crm."suppression_list" ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE freelance_crm."suppression_list" FROM PUBLIC, anon, authenticated, service_role;
 GRANT SELECT ON freelance_crm."suppression_list" TO crm_edge_api;
 CREATE POLICY crm_edge_select ON freelance_crm."suppression_list" FOR SELECT TO crm_edge_api USING (true);
-CREATE POLICY "portfolio_acquisition_read" ON freelance_crm."contacts" FOR SELECT TO portfolio_acquisition_reader USING (true);
-CREATE POLICY "portfolio_acquisition_read" ON freelance_crm."messages" FOR SELECT TO portfolio_acquisition_reader USING (true);
-CREATE POLICY "portfolio_acquisition_read" ON freelance_crm."follow_ups" FOR SELECT TO portfolio_acquisition_reader USING (true);
-CREATE POLICY "portfolio_acquisition_read" ON freelance_crm."leads" FOR SELECT TO portfolio_acquisition_reader USING (true);
-CREATE POLICY "portfolio_acquisition_read" ON freelance_crm."companies" FOR SELECT TO portfolio_acquisition_reader USING (true);
-CREATE POLICY "portfolio_acquisition_read" ON freelance_crm."activities" FOR SELECT TO portfolio_acquisition_reader USING (((lead_id IS NOT NULL) AND (event_type = 'auto_reply_received'::text)));
-CREATE POLICY "portfolio_acquisition_read" ON freelance_crm."lead_notes" FOR SELECT TO portfolio_acquisition_reader USING (true);
-CREATE POLICY "portfolio_acquisition_read" ON freelance_crm."suppression_list" FOR SELECT TO portfolio_acquisition_reader USING (true);
-CREATE POLICY "portfolio_acquisition_read" ON freelance_crm."settings" FOR SELECT TO portfolio_acquisition_reader USING ((key = 'timezone'::text));
-GRANT SELECT ("id", "lead_id", "event_type", "occurred_at") ON freelance_crm."activities" TO portfolio_acquisition_reader;
-GRANT SELECT ("id", "name", "domain", "website", "market") ON freelance_crm."companies" TO portfolio_acquisition_reader;
-GRANT SELECT ("id", "company_id", "email", "name", "job_title", "source_url", "verification_status") ON freelance_crm."contacts" TO portfolio_acquisition_reader;
-GRANT SELECT ("id", "lead_id", "step", "due_at", "state", "sent_message_id", "created_at") ON freelance_crm."follow_ups" TO portfolio_acquisition_reader;
-GRANT SELECT ("id", "lead_id", "note_type", "content", "source_url", "created_at") ON freelance_crm."lead_notes" TO portfolio_acquisition_reader;
-GRANT SELECT ("id", "company_id", "title", "status", "fit_score", "fit_reason", "recommended_service", "demand_type", "evidence_url", "evidence_date", "evidence_verified_at", "eligibility_notes", "created_at", "research_context", "handover_summary", "next_action", "context_updated_at") ON freelance_crm."leads" TO portfolio_acquisition_reader;
-GRANT SELECT ("id", "lead_id", "contact_id", "gmail_message_id", "gmail_thread_id", "direction", "sender", "recipient", "subject", "summary", "occurred_at", "classification") ON freelance_crm."messages" TO portfolio_acquisition_reader;
-GRANT SELECT ("key", "value") ON freelance_crm."settings" TO portfolio_acquisition_reader;
-GRANT SELECT ("email") ON freelance_crm."suppression_list" TO portfolio_acquisition_reader;
 GRANT INSERT ON freelance_crm."companies" TO crm_edge_api;
 CREATE POLICY crm_edge_insert ON freelance_crm."companies" FOR INSERT TO crm_edge_api WITH CHECK (true);
 GRANT INSERT ON freelance_crm."contacts" TO crm_edge_api;
@@ -237,4 +220,9 @@ GRANT UPDATE ON freelance_crm."leads" TO crm_edge_api;
 CREATE POLICY crm_edge_update ON freelance_crm."leads" FOR UPDATE TO crm_edge_api USING (true) WITH CHECK (true);
 GRANT UPDATE ON freelance_crm."follow_ups" TO crm_edge_api;
 CREATE POLICY crm_edge_update ON freelance_crm."follow_ups" FOR UPDATE TO crm_edge_api USING (true) WITH CHECK (true);
+-- The Edge Function must lock the same quota row as scheduled writers.
+-- UPDATE permission on the timestamp column only enables SELECT ... FOR UPDATE.
+-- The settings value remains unmodifiable by crm_edge_api.
+GRANT UPDATE (updated_at) ON freelance_crm."settings" TO crm_edge_api;
+CREATE POLICY crm_edge_lock_shortlist ON freelance_crm."settings" FOR UPDATE TO crm_edge_api USING (key = 'daily_shortlist_limit') WITH CHECK (key = 'daily_shortlist_limit');
 COMMIT;

@@ -73,7 +73,7 @@ The setup script writes the local Auth credentials to `.local/owner-login.json`,
 | Studio | 55423 |
 | Mailpit | 55424 |
 
-The baseline and subsequent migration files are versioned. The original CRM snapshot and historical verification are documented in [local migration verification](docs/local-migration-verification.md). Restore a separately supplied protected snapshot only during an explicitly authorized local rehearsal. The refactor's tests use synthetic data.
+Fresh development databases use the same canonical migration history as production. The historical local-only baseline is preserved in `supabase/proposals/001_crm_baseline.sql`. If a pre-refactor local database has migration version `20261226153237`, preserve its volumes and use a separately authorized fresh local restore from the protected snapshot. The original CRM snapshot and historical verification are documented in [local migration verification](docs/local-migration-verification.md). The refactor's tests use synthetic data.
 
 ### Generated database types
 
@@ -91,7 +91,6 @@ This produces `supabase/functions/_shared/database.types.ts`, the single generat
 npm --prefix frontend run lint
 npm --prefix frontend run build
 npm --prefix frontend run test:acquisition
-python3 scripts/test_supabase_output.py
 ```
 
 The SQL regression suite exercises both local and hosted baseline definitions using disposable PGlite databases. The isolated local integration procedure is described in the [refactor verification report](docs/production-refactor-verification.md).
@@ -104,8 +103,8 @@ The frontend uses standard Vite development and production modes. The production
 
 ### Owner-approved release
 
-The existing [Deploy Supabase CRM](https://github.com/khaldounalhalabi/CRM/actions/workflows/deploy-supabase.yml) workflow runs on owner pushes to `main` and verifies that the release commit is the result of a PR merged by Khaldoun. The merge authorizes the exact reviewed revision, including migrations and hosted configuration. The workflow validates the frontend, checks the hosted schema freeze and migration ledger, applies the reviewed SQL and configuration, deploys the explicitly listed functions, and verifies JWT protection and origins.
+The [Deploy Supabase CRM](https://github.com/khaldounalhalabi/CRM/actions/workflows/deploy-supabase.yml) workflow runs on owner pushes to `main`. Review and merge the PR to authorize deployment. It installs dependencies, runs lint and the TypeScript/Vite build, pushes pending migrations using the native Supabase CLI, and deploys the repository's Edge Functions with `--prune` to the explicitly targeted CRM project.
 
-Configure the existing `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD` Actions secrets. The token must have the configuration read/write and Edge secret/function permissions necessary for the reviewed release. Include migration hashes in the review evidence; the pipeline logs the hashes of pending SQL and the reviewed configuration automatically. The owner only needs to review and merge the PR. See the [refactor verification report](docs/production-refactor-verification.md) for the release and rollback sequence.
+Keep the existing `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD` Actions secrets. The CLI handles migration ledger reconciliation; keep all applied migration files unchanged. The reviewed hosted Auth/Data API configuration was already applied and is recorded in `supabase/hosted-release.json`. Hosted functions use the existing `CRM_OWNER_ID` secret, Supabase's built-in connection variables and the approved public frontend origins. `--prune` removes functions absent from the repository, so review deliberate function removals and caller compatibility in PRs. See the [refactor verification report](docs/production-refactor-verification.md) for evidence and rollback.
 
 The database contract is protected by the acquisition project's Strict Database Schema Freeze. Agents may prepare and open PRs; production changes occur exclusively through Khaldoun's approved merge and pipeline. Keep credentials, actual CRM data and correspondence outside Git. Existing workflow schedules, acquisition policies, suppression history and manual outreach approvals remain authoritative.

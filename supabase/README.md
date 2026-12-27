@@ -6,6 +6,7 @@ This directory contains the independent local Supabase configuration, reviewed b
 - Critical mutations and complex acquisition queries use focused Edge Functions.
 - Database audit triggers preserve primary dashboard mutation history in the same transaction.
 - `functions/_shared/database.types.ts` is the generated database contract. Regenerate it from the independent local stack using `scripts/generate-database-types.py`.
-- `hosted-release.json` contains the owner-reviewed production configuration. The main-branch pipeline verifies the owner-merged PR revision and configuration scope before applying it to the independent CRM project.
+- `migrations/` contains the canonical hosted baseline and subsequent migrations, used by both fresh local development and the native production `db push`. Historical local-only SQL remains in `proposals/001_crm_baseline.sql`.
+- `hosted-release.json` records the owner-reviewed production Auth/Data API configuration that has already been applied. Routine code releases do not reapply project-wide configuration. The simple deployment workflow validates the frontend, pushes migrations and deploys repository functions with `--prune` to the CRM project.
 
 Keep local CLI state, environment files, Auth credentials and protected snapshots out of Git. See the repository README and acquisition schema freeze for release boundaries.

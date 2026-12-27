@@ -5,28 +5,21 @@ const authKey =
   Deno.env.get("SUPABASE_ANON_KEY") ??
   Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ??
   "";
-const expectedProject = Deno.env.get("CRM_EXPECTED_PROJECT_REF");
-const origins = new Set(
-  (Deno.env.get("CRM_ALLOWED_ORIGINS") ?? "")
-    .split(",")
-    .map((value) => value.trim())
-    .filter(Boolean),
-);
 const configuredDatabase = (() => {
   try {
     const api = new URL(supabaseUrl);
     const database = new URL(dbUrl);
     if (database.pathname !== "/postgres") return null;
     if (api.protocol === "https:") {
-      if (!expectedProject || api.hostname !== `${expectedProject}.supabase.co`)
-        return null;
+      const match = /^([a-z0-9]+)\.supabase\.co$/.exec(api.hostname);
+      if (!match) return null;
+      const projectRef = match[1];
       const direct =
-        database.hostname === `db.${expectedProject}.supabase.co` &&
+        database.hostname === `db.${projectRef}.supabase.co` &&
         (!database.port || database.port === "5432");
       const pooler =
         database.hostname.endsWith(".pooler.supabase.com") &&
-        decodeURIComponent(database.username) ===
-          `postgres.${expectedProject}` &&
+        decodeURIComponent(database.username) === `postgres.${projectRef}` &&
         ["5432", "6543"].includes(database.port);
       return direct || pooler ? { url: dbUrl, hosted: true } : null;
     }
@@ -48,13 +41,21 @@ const configuredDatabase = (() => {
         database.hostname,
       ) &&
         database.port === localPort);
-    return localApi && localDatabase && !expectedProject
-      ? { url: dbUrl, hosted: false }
-      : null;
+    return localApi && localDatabase ? { url: dbUrl, hosted: false } : null;
   } catch {
     return null;
   }
 })();
+// These are the approved public frontend origins; no deployment-time secret is needed.
+const origins = new Set(
+  configuredDatabase?.hosted
+    ? [
+        "https://crm.khaldoun.site",
+        "https://crm-khaldounalhalabis-projects.vercel.app",
+      ]
+    : ["http://127.0.0.1:5173", "http://localhost:5173"],
+);
+
 export const config = {
   supabaseUrl,
   ownerId,

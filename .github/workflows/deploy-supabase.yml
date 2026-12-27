@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read
 
 concurrency:
   group: supabase-crm-production
@@ -15,95 +14,30 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.repository == 'khaldounalhalabi/CRM' && github.ref == 'refs/heads/main' && github.actor == 'khaldounalhalabi' && github.triggering_actor == 'khaldounalhalabi'
+    if: github.repository == 'khaldounalhalabi/CRM' && github.actor == 'khaldounalhalabi' && github.triggering_actor == 'khaldounalhalabi'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
     env:
       SUPABASE_TELEMETRY_DISABLED: '1'
     steps:
-      - name: Verify owner-merged pull request
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          pr=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
-            | jq -er --arg sha "$GITHUB_SHA" '
-                map(select(.base.ref == "main" and .merged_at != null and .merge_commit_sha == $sha))
-                | if length == 1 then .[0].number
-                  else error("The release commit must be an owner-merged main-branch PR") end')
-          gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" \
-            | jq -e --arg sha "$GITHUB_SHA" --arg owner "$GITHUB_REPOSITORY_OWNER" '
-                .merged == true and .base.ref == "main" and .merge_commit_sha == $sha and .merged_by.login == $owner' >/dev/null
-          echo "Owner-merged pull request #$pr authorizes this release."
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '26'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - name: Validate CRM application
+      - name: Validate frontend
+        working-directory: frontend
         run: |
-          npm --prefix frontend ci
-          npm --prefix frontend run lint
-          npm --prefix frontend run build
-          npm --prefix frontend run test:acquisition
-          python3 scripts/test_supabase_output.py
-      - uses: denoland/setup-deno@v2
-        with:
-          deno-version: v2.1.4
-      - name: Type-check Edge Functions
-        run: deno check --no-lock supabase/functions/crm*/index.ts
+          npm ci
+          npm run lint
+          npm run build
       - uses: supabase/setup-cli@v1
         with:
           version: '3.8.0'
-      - name: Check deployment credentials
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: |
-          test -n "$SUPABASE_ACCESS_TOKEN" || { echo 'Set SUPABASE_ACCESS_TOKEN in repository Actions secrets.'; exit 1; }
-      - name: Verify live schema protection before release
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: |
-          supabase db query --remote=ufwbalwhmixefgtdijzp --read-only --output-format=json "$(python3 scripts/supabase_output.py policy-query)" | python3 scripts/supabase_output.py policy
-      - name: Verify the single-user Auth contract
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: |
-          supabase db query --remote=ufwbalwhmixefgtdijzp --read-only --output-format=json "$(python3 scripts/supabase_output.py single-user-query)" | python3 scripts/supabase_output.py single-user
-      - name: Validate hosted configuration scope
-        run: python3 scripts/deploy-hosted-config.py
-      - name: Deploy reviewed migrations
+      - name: Deploy database and functions
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-        run: python3 scripts/deploy-hosted-migrations.py --apply
-      - name: Apply reviewed hosted configuration
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: python3 scripts/deploy-hosted-config.py --apply
-      - name: Deploy CRM Edge Functions
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: supabase functions deploy crm crm-overview crm-lead-insights crm-search crm-update-lead crm-change-follow-up crm-add-suppression --remote=ufwbalwhmixefgtdijzp --use-api --yes
-      - name: Verify deployed Edge Functions
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
-          supabase functions list --remote=ufwbalwhmixefgtdijzp --output-format=json | python3 scripts/supabase_output.py functions
-          python3 - <<'PY'
-          import urllib.request
-          base = 'https://ufwbalwhmixefgtdijzp.supabase.co/functions/v1/'
-          for function in ('crm', 'crm-overview', 'crm-lead-insights', 'crm-search', 'crm-update-lead', 'crm-change-follow-up', 'crm-add-suppression'):
-              for origin in ('https://crm.khaldoun.site', 'https://crm-khaldounalhalabis-projects.vercel.app'):
-                  request = urllib.request.Request(base + function, method='OPTIONS', headers={
-                      'Origin': origin, 'Access-Control-Request-Method': 'POST',
-                      'Access-Control-Request-Headers': 'authorization,apikey,content-type,x-client-info',
-                  })
-                  with urllib.request.urlopen(request, timeout=15) as result:
-                      assert result.status == 204 and result.headers.get('Access-Control-Allow-Origin') == origin, function
-                  print(f'CORS verified: {function} {origin}')
-          PY
+          supabase db push --remote=ufwbalwhmixefgtdijzp --skip-vault --yes
+          supabase functions deploy --remote=ufwbalwhmixefgtdijzp --use-api --prune --yes

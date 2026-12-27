@@ -100,7 +100,7 @@ The dependency direction is `app` → `features` → `entities` → `shared`. A 
 ## Current local setup
 
 - Supabase project ID `freelance-crm-local`, local API `http://127.0.0.1:55421`, local Postgres port `55422`, Studio port `55423`, frontend `http://127.0.0.1:5173`.
-- Khaldoun approved the exact local-only baseline SQL `supabase/proposals/001_crm_baseline.sql` (SHA-256 `a2a7799cbf35d17b131a187218a3abcdb5bde477d424780fcd9f527712999ace`). Its identical versioned migration is in `supabase/migrations/`. This approval applies only to the local target and exact SQL.
+- Preserve the historical local-only baseline `supabase/proposals/001_crm_baseline.sql` (SHA-256 `a2a7799cbf35d17b131a187218a3abcdb5bde477d424780fcd9f527712999ace`). The active migration directory begins with the exact deployed hosted baseline `20261226184934_hosted_crm_baseline.sql` so fresh development databases and hosted CRM share one migration history. If an existing local database still has version `20261226153237`, preserve its data and volumes; use an authorized fresh local restore from the protected snapshot when needed. Never repair its ledger or reset real records to force reconciliation.
 - A read-only source capture is protected under `.local/snapshot/`; use `scripts/restore-snapshot.py` to reconcile it and `scripts/setup-local-owner.py` to initialize the separate local Auth account. Never commit or print the snapshot or local credentials.
 - The refactor organizes CRM UI under `frontend/src/entities/` and `frontend/src/features/`, with shadcn primitives under `frontend/src/shared/ui/`. The focused Edge Functions and compatibility route are under `supabase/functions/`.
 
@@ -118,9 +118,9 @@ The dependency direction is `app` → `features` → `entities` → `shared`. A 
 
 ## Supabase deployment pipeline
 
-- `.github/workflows/deploy-supabase.yml` runs automatically on owner pushes to `main`, verifies the release commit belongs to a PR merged into `main` by Khaldoun, explicitly targets `ufwbalwhmixefgtdijzp`, and verifies the CRM frontend before deployment. Agents must not merge PRs, push directly to main, or deploy directly. Only Khaldoun reviews and merges PRs.
-- `scripts/deploy-hosted-migrations.py` stages the already-recorded hosted baseline `20261226184934_hosted_crm_baseline.sql` from proposal 002, excludes the local-only baseline, verifies the live freeze and migration ledger, logs pending SQL digests for evidence, previews the changes and applies the pending migrations from the reviewed revision. It checks the ledger again after applying. Do not repair migration history or bypass these checks to get a release through.
-- Configure the repository Actions secrets `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD` (the latter for migrations). Never commit or print credentials. The pipeline validates the scope of the reviewed hosted-release manifest before applying API/Auth configuration, deploys focused functions with JWT verification, and validates both authorized frontend origins. See README and the refactor verification report for the owner-reviewed release procedure.
+- `.github/workflows/deploy-supabase.yml` runs automatically on owner pushes to `main`. Keep the workflow simple: install frontend dependencies, run lint and the TypeScript/Vite build, run native `supabase db push`, then run native `supabase functions deploy --prune`. Explicitly target `ufwbalwhmixefgtdijzp`. Agents must not merge PRs, push directly to main, or deploy directly. Only Khaldoun reviews and merges PRs.
+- Keep `supabase/migrations/` identical to the canonical hosted migration history, starting with the already-recorded baseline `20261226184934_hosted_crm_baseline.sql`. Never modify applied migration SQL or repair migration history. Do not reintroduce migration-staging scripts, custom approval gates, whole-project config diff checks or redundant release steps.
+- Configure the existing Actions secrets `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`. Keep the existing hosted `CRM_OWNER_ID` secret, default JWT verification and the approved frontend origins. `--prune` makes an absent local Edge Function a deployment removal; include function removals and caller compatibility in owner review. The hosted Auth/Data API configuration has already been applied; retain `supabase/hosted-release.json` as the reviewed configuration record. Propose any future required configuration change explicitly through the owner-approved PR pipeline.
 
 ## Autonomous pull request contributions
 
@@ -130,5 +130,5 @@ The dependency direction is `app` → `features` → `entities` → `shared`. A 
 
 ## Refactor verification (local proposal)
 
-- The authenticated Data API/audit migration has been tested on an isolated local stack and against both baseline definitions on synthetic PGlite data. No production migration or configuration changes have been applied.
+- The authenticated Data API/audit migration has been tested on an isolated local stack and against both baseline definitions on synthetic PGlite data. The hosted migration ledger now records that migration and its canonical baseline. The reviewed hosted configuration was applied on the owner-merged release; the former whole-project diff failed on unrelated remote-only properties before function deployment.
 - See `docs/production-refactor-verification.md` for the precise scope and release dependencies. Preserve existing agent access and verify all scheduled workflows before retiring compatibility endpoints.

@@ -49,10 +49,10 @@ async function fingerprints(db: PGlite) {
 }
 
 for (const baseline of [
-  "../../supabase/migrations/20261226153237_crm_baseline.sql",
-  "../../supabase/proposals/002_hosted_crm_baseline.sql",
+  "../../supabase/proposals/001_crm_baseline.sql",
+  "../../supabase/migrations/20261226184934_hosted_crm_baseline.sql",
 ]) {
-  test(`Data API migration preserves the ${baseline.includes("proposals") ? "hosted" : "local"} baseline`, async () => {
+  test(`Data API migration preserves the ${baseline.includes("001_crm_baseline") ? "local" : "hosted"} baseline`, async () => {
     const db = await PGlite.create();
     try {
       await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth;
@@ -124,7 +124,7 @@ for (const baseline of [
         1,
       );
       await db.exec("reset role");
-      if (baseline.includes("migrations")) {
+      if (baseline.includes("001_crm_baseline")) {
         await db.exec("set role portfolio_acquisition_reader");
         assert.equal(
           (await db.query("select name from freelance_crm.companies")).rows
