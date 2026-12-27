@@ -1,0 +1,92 @@
+name: Deploy Supabase CRM
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Components to deploy
+        type: choice
+        options:
+          - functions
+          - migrations
+          - both
+        default: functions
+        required: true
+      approved_migrations:
+        description: Approved migration filenames and SHA-256 digests (filename.sql=hash, separated by spaces)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-crm-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'khaldounalhalabi/CRM' && github.ref == 'refs/heads/main' && github.actor == 'khaldounalhalabi' && github.triggering_actor == 'khaldounalhalabi'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Validate CRM application
+        run: |
+          npm --prefix frontend ci
+          npm --prefix frontend run lint
+          npm --prefix frontend run build
+          npm --prefix frontend run test:acquisition
+      - uses: supabase/setup-cli@v1
+        with:
+          version: '3.8.0'
+      - name: Check deployment credentials
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          test -n "$SUPABASE_ACCESS_TOKEN" || { echo 'Set SUPABASE_ACCESS_TOKEN in repository Actions secrets.'; exit 1; }
+      - name: Verify live schema protection before functions-only release
+        if: inputs.deploy == 'functions'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          supabase db query --remote=ufwbalwhmixefgtdijzp --read-only --output-format=json "select value->>'enabled' as enabled,value->>'explicit_owner_approval_required' as approval_required from freelance_crm.settings where key='schema_change_policy'" | python3 -c 'import json,sys; assert json.load(sys.stdin)["rows"] == [{"enabled":"true","approval_required":"true"}], "The live CRM schema freeze could not be verified"'
+      - name: Deploy exact approved migrations
+        if: inputs.deploy == 'migrations' || inputs.deploy == 'both'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          APPROVED_MIGRATIONS: ${{ inputs.approved_migrations }}
+        run: python3 scripts/deploy-hosted-migrations.py --apply
+      - name: Deploy CRM Edge Function
+        if: inputs.deploy == 'functions' || inputs.deploy == 'both'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: supabase functions deploy crm --remote=ufwbalwhmixefgtdijzp --use-api --yes
+      - name: Verify deployed Edge Function
+        if: inputs.deploy == 'functions' || inputs.deploy == 'both'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          supabase functions list --remote=ufwbalwhmixefgtdijzp --output-format=json | python3 -c 'import json,sys; functions=json.load(sys.stdin)["functions"]; assert any(f["slug"] == "crm" and f["status"] == "ACTIVE" and f["verify_jwt"] is True for f in functions), "CRM function is not active with JWT verification"'
+          python3 - <<'PY'
+          import urllib.request
+          url = 'https://ufwbalwhmixefgtdijzp.supabase.co/functions/v1/crm'
+          for origin in ('https://crm.khaldoun.site', 'https://crm-khaldounalhalabis-projects.vercel.app'):
+              request = urllib.request.Request(url, method='OPTIONS', headers={
+                  'Origin': origin, 'Access-Control-Request-Method': 'POST',
+                  'Access-Control-Request-Headers': 'authorization,apikey,content-type,x-client-info',
+              })
+              with urllib.request.urlopen(request, timeout=15) as result:
+                  assert result.status == 204 and result.headers.get('Access-Control-Allow-Origin') == origin, origin
+              print(f'CORS verified: {origin}')
+          PY
