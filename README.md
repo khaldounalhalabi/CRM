@@ -146,20 +146,20 @@ python3 scripts/smoke-local.py
 
 ## Supabase deployment pipeline
 
-Use [Deploy Supabase CRM](https://github.com/khaldounalhalabi/CRM/actions/workflows/deploy-supabase.yml) in GitHub Actions. Only Khaldoun can dispatch it on `main`. It validates the frontend, targets the independent CRM project explicitly, serializes releases, and deploys migrations before functions when both are selected.
+Use [Deploy Supabase CRM](https://github.com/khaldounalhalabi/CRM/actions/workflows/deploy-supabase.yml) in GitHub Actions. Pushes to `main` by Khaldoun, including merged pull requests, trigger deployment. It retains the owner check, validates the frontend, targets the independent CRM project explicitly, serializes releases, applies approved pending migrations, and then deploys the CRM Edge Function.
 
 Configure these repository Actions secrets in Settings → Secrets and variables → Actions:
 
 | Secret | Purpose |
 | --- | --- |
 | `SUPABASE_ACCESS_TOKEN` | Supabase CLI token with the CRM project's database read and function deployment permissions, plus migration permissions when required. |
-| `SUPABASE_DB_PASSWORD` | Hosted CRM database password, required only for migration deployments. |
+| `SUPABASE_DB_PASSWORD` | Hosted CRM database password, required by the automated migration preflight. |
 
-Select `functions` for the Edge Function alone. Select `migrations` or `both` to apply reviewed database migrations. For each new migration in `supabase/migrations/`, review the exact SQL, obtain Khaldoun's explicit approval and compute its digest with `sha256sum supabase/migrations/<filename>.sql`. Enter space-separated `filename.sql=sha256` pairs in the `approved_migrations` input. All pending migrations must match these approvals; the same approved inputs may be reused after a partial release.
+For each new migration in `supabase/migrations/`, review the exact SQL, obtain Khaldoun's explicit approval and compute its digest with `sha256sum supabase/migrations/<filename>.sql`. Before merging, Khaldoun records the approved `filename.sql=sha256` pairs (space separated) in the repository Actions variable `CRM_APPROVED_MIGRATIONS` under Settings → Secrets and variables → Actions → Variables. The variable can be empty until a migration is needed. All pending migrations must match these independently recorded approvals; the same approvals may be retained after a partial release. If a migration is unapproved, the release stops before updating Supabase.
 
 The hosted database already has migration version `20261226184934` recorded. The deployment script stages the exact hosted baseline from `supabase/proposals/002_hosted_crm_baseline.sql` under this version and adds subsequent migration files. The original local-only baseline remains available for local development. The pipeline checks the live schema freeze and remote migration history before pushing, previews the changes, and checks both afterward. History mismatches stop the release for review.
 
-The workflow is manually triggered; pushing code alone does not run a backend deployment. Existing function secrets and owner identity are managed in Supabase. For functions, the pipeline verifies active JWT verification and both production CORS origins. Perform an authenticated dashboard smoke check after a deployment. If a release fails, inspect the logged stage and migration history before retrying. Any corrective migration requires exact approval.
+The workflow runs automatically on owner pushes and merges to `main`. Existing function secrets and owner identity are managed in Supabase. For functions, the pipeline verifies active JWT verification and both production CORS origins. Perform an authenticated dashboard smoke check after a deployment. If a release fails, inspect the logged stage and migration history before retrying. Any corrective migration requires exact approval.
 
 ## Security and operations
 
