@@ -102,9 +102,9 @@ Sign in using the credentials generated in step 3.
 | Supabase Studio | [127.0.0.1:55423](http://127.0.0.1:55423) |
 | PostgreSQL | `127.0.0.1:55422` |
 
-## Hosted CRM with local dashboard
+## Hosted CRM dashboard
 
-The production CRM uses its own Supabase project (`ufwbalwhmixefgtdijzp`) with hosted Auth, private PostgreSQL and the deployed CRM Edge Function. The React frontend runs locally. The protected `frontend/.env.hosted.local` selects the hosted endpoint and publishable key.
+The production CRM uses its own Supabase project (`ufwbalwhmixefgtdijzp`) with hosted Auth, private PostgreSQL and the deployed CRM Edge Function. The React frontend is deployed at [crm.khaldoun.site](https://crm.khaldoun.site) and can also run locally on demand. The protected `frontend/.env.hosted.local` selects the hosted endpoint and publishable key.
 
 ```bash
 npm --prefix frontend run dev -- --mode hosted

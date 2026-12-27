@@ -13,7 +13,6 @@ import {
 } from "./acquisition-queries.ts";
 import { CLOSED } from "./acquisition-statuses.ts";
 
-const origins = new Set(["http://127.0.0.1:5173", "http://localhost:5173"]);
 const dbUrl = Deno.env.get("SUPABASE_DB_URL") ?? "";
 const ownerId = Deno.env.get("CRM_OWNER_ID") ?? "";
 const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
@@ -25,6 +24,11 @@ const authKey =
 const hostedRef = "ufwbalwhmixefgtdijzp";
 const hostedUrl = `https://${hostedRef}.supabase.co`;
 const hosted = supabaseUrl === hostedUrl;
+const origins = new Set(["http://127.0.0.1:5173", "http://localhost:5173"]);
+if (hosted) {
+  origins.add("https://crm.khaldoun.site");
+  origins.add("https://crm-khaldounalhalabis-projects.vercel.app");
+}
 const allowedDatabase = (() => {
   try {
     const url = new URL(dbUrl);
