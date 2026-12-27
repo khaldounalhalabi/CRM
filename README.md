@@ -144,6 +144,12 @@ With the local stack running and the protected snapshot restored, run the API sm
 python3 scripts/smoke-local.py
 ```
 
+## Contributing through pull requests
+
+Codex and ChatGPT can prepare CRM features, Edge Function updates, workflow improvement proposals and database migrations independently on separate branches and open reviewable pull requests. Include the exact implementation, evidence, compatibility, tests and rollback. Migration PRs include SHA-256 digests for every proposed SQL file. Khaldoun reviews and merges the exact changes; the deployment pipeline applies approved migrations and then deploys functions. Direct production DDL or direct backend deployment by agents is forbidden. Agents must never merge their own PRs or push to `main`.
+
+This repository is public. Keep credentials, actual CRM data and private correspondence outside Git. For acquisition workflow changes involving private operating sources, submit a sanitized implementation or proposal with the exact non-sensitive changes and synchronization instructions. Live task configuration and schedules require owner-approved activation.
+
 ## Supabase deployment pipeline
 
 Use [Deploy Supabase CRM](https://github.com/khaldounalhalabi/CRM/actions/workflows/deploy-supabase.yml) in GitHub Actions. Pushes to `main` by Khaldoun, including merged pull requests, trigger deployment. It retains the owner check, validates the frontend, targets the independent CRM project explicitly, serializes releases, applies approved pending migrations, and then deploys the CRM Edge Function.
