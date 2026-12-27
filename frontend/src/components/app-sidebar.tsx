@@ -80,7 +80,7 @@ export function AppSidebar({
               <span className="grid flex-1 text-left">
                 <span className="font-semibold">Freelance CRM</span>
                 <span className="text-xs text-muted-foreground">
-                  Local workspace
+                  Owner workspace
                 </span>
               </span>
             </SidebarMenuButton>

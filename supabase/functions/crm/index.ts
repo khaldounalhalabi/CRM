@@ -21,25 +21,41 @@ const authKey =
   Deno.env.get("SUPABASE_ANON_KEY") ??
   Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ??
   "";
-const localDatabase = () => {
-  const url = new URL(dbUrl);
-  const host = url.hostname;
-  return (
-    host === "supabase_db_freelance-crm-local" ||
-    host === "db" ||
-    (["localhost", "127.0.0.1", "host.docker.internal"].includes(host) &&
-      url.port === "55422")
-  );
-};
+// The hosted application is explicitly bound to the independent CRM project.
+const hostedRef = "ufwbalwhmixefgtdijzp";
+const hostedUrl = `https://${hostedRef}.supabase.co`;
+const hosted = supabaseUrl === hostedUrl;
 const allowedDatabase = (() => {
   try {
-    return localDatabase();
+    const url = new URL(dbUrl);
+    const host = url.hostname;
+    if (hosted) {
+      const direct =
+        host === `db.${hostedRef}.supabase.co` &&
+        (!url.port || url.port === "5432");
+      const pooler =
+        host.endsWith(".pooler.supabase.com") &&
+        decodeURIComponent(url.username) === `postgres.${hostedRef}` &&
+        ["5432", "6543"].includes(url.port);
+      return (direct || pooler) && url.pathname === "/postgres";
+    }
+    return (
+      host === "supabase_db_freelance-crm-local" ||
+      host === "db" ||
+      (["localhost", "127.0.0.1", "host.docker.internal"].includes(host) &&
+        url.port === "55422")
+    );
   } catch {
     return false;
   }
 })();
 const sql = allowedDatabase
-  ? postgres(dbUrl, { max: 3, prepare: false, idle_timeout: 15 })
+  ? postgres(dbUrl, {
+      max: 3,
+      prepare: false,
+      idle_timeout: 15,
+      ...(hosted ? { ssl: "require" as const } : {}),
+    })
   : null;
 
 const tables = {
@@ -293,7 +309,13 @@ Deno.serve(async (req) => {
     return new Response(null, { status: 204, headers });
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
   if (!sql || !ownerId || !supabaseUrl || !authKey)
-    return json({ error: "Local CRM configuration is incomplete." }, 503);
+    return json(
+      {
+        error:
+          "CRM configuration is incomplete or does not match the authorized database.",
+      },
+      503,
+    );
   const authorization = req.headers.get("authorization");
   if (!authorization?.startsWith("Bearer "))
     return json({ error: "Authentication required." }, 401);
@@ -446,7 +468,12 @@ Deno.serve(async (req) => {
           id &&
           ["qualified", "approved"].includes(String(values.status))
         ) {
-          await tx`lock table freelance_crm.leads in share row exclusive mode`;
+          if (hosted) {
+            await tx`select key from freelance_crm.settings where key='daily_shortlist_limit' for update`;
+          } else {
+            // Legacy isolated local rehearsal has no concurrent scheduled writers.
+            await tx`lock table freelance_crm.leads in share row exclusive mode`;
+          }
         }
         if (id) {
           [old] =
@@ -551,7 +578,7 @@ Deno.serve(async (req) => {
     return json(
       {
         error:
-          "CRM operation failed. Confirm the local database and migration are ready.",
+          "CRM operation failed. Confirm the configured database and migration are ready.",
       },
       500,
     );

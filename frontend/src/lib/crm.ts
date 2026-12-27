@@ -25,9 +25,15 @@ const local = (() => {
     return false;
   }
 })();
-export const supabase = local && key ? createClient(url!, key) : null;
+const hosted = url === "https://ufwbalwhmixefgtdijzp.supabase.co";
+export const crmTarget = hosted ? "Hosted CRM" : "Local Supabase";
+export const supabase =
+  (local || hosted) && key ? createClient(url!, key) : null;
 export async function crm<T>(body: Record<string, unknown>): Promise<T> {
-  if (!supabase) throw new Error("Local Supabase configuration is missing.");
+  if (!supabase)
+    throw new Error(
+      "CRM Supabase configuration is missing or the target is unrecognized.",
+    );
   const { data, error } = await supabase.functions.invoke<T>("crm", { body });
   if (error) {
     if ("context" in error && error.context instanceof Response) {
@@ -36,7 +42,7 @@ export async function crm<T>(body: Record<string, unknown>): Promise<T> {
     }
     throw new Error(error.message);
   }
-  if (!data) throw new Error("No response from the local CRM.");
+  if (!data) throw new Error("No response from the configured CRM.");
   return data;
 }
 export function label(value: string) {

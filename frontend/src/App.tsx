@@ -43,7 +43,7 @@ function SignIn() {
             <BriefcaseBusiness />
           </div>
           <CardTitle className="text-2xl">Freelance CRM</CardTitle>
-          <CardDescription>Sign in to your local workspace.</CardDescription>
+          <CardDescription>Sign in to your CRM workspace.</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={login} className="space-y-4">
@@ -69,7 +69,7 @@ function SignIn() {
             </label>
             {!supabase && (
               <p className="text-sm text-destructive">
-                Local Supabase is not configured. See the project README.
+                CRM Supabase is not configured. See the project README.
               </p>
             )}
             {error && (
@@ -103,7 +103,7 @@ function App() {
   }, []);
   if (!ready)
     return (
-      <div className="p-8 text-muted-foreground">Loading local session…</div>
+      <div className="p-8 text-muted-foreground">Loading CRM session…</div>
     );
   if (!session) return <SignIn />;
   return (
