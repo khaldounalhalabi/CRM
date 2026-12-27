@@ -2,15 +2,18 @@ import { createBrowserRouter } from "react-router";
 import { RequireAuth } from "./layouts/RequireAuth";
 import { NotFound } from "./layouts/NotFound";
 import { RouteError } from "./layouts/RouteError";
+import { RouteLoading } from "./layouts/RouteLoading";
 export const router = createBrowserRouter([
   {
     path: "/login",
+    HydrateFallback: RouteLoading,
     lazy: async () => ({
       Component: (await import("@/features/auth/LoginPage")).LoginPage,
     }),
   },
   {
     path: "/forgot-password",
+    HydrateFallback: RouteLoading,
     lazy: async () => ({
       Component: (await import("@/features/auth/ForgotPasswordPage"))
         .ForgotPasswordPage,
@@ -18,6 +21,7 @@ export const router = createBrowserRouter([
   },
   {
     path: "/reset-password",
+    HydrateFallback: RouteLoading,
     lazy: async () => ({
       Component: (await import("@/features/auth/ResetPasswordPage"))
         .ResetPasswordPage,
@@ -25,6 +29,7 @@ export const router = createBrowserRouter([
   },
   {
     path: "/auth/callback",
+    HydrateFallback: RouteLoading,
     lazy: async () => ({
       Component: (await import("@/features/auth/AuthCallbackPage"))
         .AuthCallbackPage,
@@ -32,6 +37,7 @@ export const router = createBrowserRouter([
   },
   {
     Component: RequireAuth,
+    HydrateFallback: RouteLoading,
     ErrorBoundary: RouteError,
     children: [
       {

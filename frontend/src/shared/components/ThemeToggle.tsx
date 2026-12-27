@@ -1,5 +1,5 @@
 import { Moon, Sun, Monitor } from "lucide-react";
-import { useTheme } from "next-themes";
+import { useTheme } from "@/shared/theme/useTheme";
 import { Button } from "@/shared/ui/button";
 import {
   DropdownMenu,

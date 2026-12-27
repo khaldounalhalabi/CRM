@@ -27,7 +27,9 @@ export function AuthCard({
           <div className="mb-2 flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
             <BriefcaseBusiness />
           </div>
-          <CardTitle className="text-2xl">{title}</CardTitle>
+          <CardTitle role="heading" aria-level={1} className="text-2xl">
+            {title}
+          </CardTitle>
           <CardDescription>{description}</CardDescription>
         </CardHeader>
         <CardContent>{children}</CardContent>
