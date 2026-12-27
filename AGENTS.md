@@ -7,11 +7,11 @@
 - Use Supabase Auth and local Supabase Edge Functions as the API, with server-side database access and owner identity checks. Keep `freelance_crm` private and database credentials out of browser code. Do not introduce a separate Node.js server.
 - Update this file when confirmed architecture, setup, operational boundaries or project conventions change.
 
-## Local-only database and migration protection
+## Database environments and migration protection
 
 - Read and follow the acquisition project's `Strict-Database-Schema-Freeze.md` before every Supabase operation. Its location is `/home/khaldoun/Documents/ChatGPT/Catching a freelance project`.
-- The original Supabase `portfolio` database is a frozen production contract. No production schema, permission, configuration, migration, or row changes are authorized by this project. The only approved source activity for migration rehearsal is a scoped read-only export of the existing CRM schema and records.
-- Use the independent local Supabase configuration. Never use `--linked`, remote `db push`, production credentials, or deployment commands for local development. Confirm targets before every mutation.
+- The independent hosted `CRM` project (`ufwbalwhmixefgtdijzp`) and original `portfolio` project (`bmfgtfadddainejlcqmy`) are frozen production contracts. Use the hosted CRM only in explicit hosted mode for authorized routine CRM operations. Source portfolio CRM is retained pending verified cutover and separately approved exact deletion SQL.
+- Use the independent local Supabase configuration for development. Never use `--linked`, remote `db push`, production credentials, or deployment commands for local development. Confirm targets before every mutation. Hosted deployment and structural changes require explicit scoped approval.
 - Present exact CRM migration or permission SQL, affected objects, compatibility, validation, and rollback for Khaldoun's prior approval before execution, including the local CRM migration. Do not fix database errors by changing schema without approval.
 - Keep real record exports, owner credentials, local environment files, and CLI link state out of Git and logs. Preserve IDs, timestamps, relationships, and historical records. Never import portfolio application tables or production Auth credentials.
 
@@ -26,7 +26,7 @@
 
 - Build and lint the frontend. Verify local Edge Function authentication, transaction behavior, deduplication, record readback, and migration reconciliation before reporting completion.
 - Check the current local Supabase CLI help before using commands. Installed CLI: `/home/linuxbrew/.linuxbrew/bin/supabase`.
-- Record progress and blockers accurately. The eventual production cutover is a separate proposal after the local migration and application are verified.
+- Record progress and blockers accurately. Verify all three existing scheduled workflows in hosted CRM before any old-schema removal.
 
 ## Current local setup
 
@@ -39,4 +39,10 @@
 
 - The approved local baseline was restored twice from clean instances. All ten source table fingerprints match 668 real CRM records; 37 constraints and 26 indexes match the source catalog. Final disposable API test cleanup also reconciled successfully.
 - Local Auth owner, private scoped Edge Function, dashboard management screens and monitoring-only workflow views are working. Build, lint, six acquisition regression tests, local API smoke checks and browser navigation checks passed.
-- See `docs/local-migration-verification.md` for the acceptance evidence, limitations and future cutover dependencies. Re-run verification after changing the implementation. Preserve the local-only connection safeguards and protected snapshot. Production cutover remains separately approval-gated.
+- See `docs/local-migration-verification.md` for the acceptance evidence, limitations and future cutover dependencies. Re-run verification after changing the implementation. Preserve the explicit connection safeguards and protected snapshot.
+
+## Hosted CRM cutover (2026-12-27)
+
+- Hosted Supabase project `ufwbalwhmixefgtdijzp` has the separately approved exact baseline `supabase/proposals/002_hosted_crm_baseline.sql` (SHA-256 `372828520eb48dd6848e4553d5e837f0da65fed0cdbb32b6fd3e2d0048e6153a`), independently authenticated owner and deployed CRM Edge Function.
+- Start the local frontend in explicit hosted mode using `npm --prefix frontend run dev -- --mode hosted`. The ignored `frontend/.env.hosted.local` selects the hosted URL and publishable key. Owner credentials are protected in `.local/hosted-owner-login.json`. No hosted frontend deployment is planned at this time.
+- Final verified source snapshot contains 668 records across ten tables. All table fingerprints matched on import; the approved target freeze setting was updated afterward. Three existing tasks now target hosted CRM and are enabled at their original schedules. Scheduled-run checks remain pending before source removal.

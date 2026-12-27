@@ -102,6 +102,16 @@ Sign in using the credentials generated in step 3.
 | Supabase Studio | [127.0.0.1:55423](http://127.0.0.1:55423) |
 | PostgreSQL | `127.0.0.1:55422` |
 
+## Hosted CRM with local dashboard
+
+The production CRM uses its own Supabase project (`ufwbalwhmixefgtdijzp`) with hosted Auth, private PostgreSQL and the deployed CRM Edge Function. The React frontend runs locally. The protected `frontend/.env.hosted.local` selects the hosted endpoint and publishable key.
+
+```bash
+npm --prefix frontend run dev -- --mode hosted
+```
+
+Sign in using the separate hosted owner account. Its generated credentials are stored in the protected, Git-ignored `.local/hosted-owner-login.json`. Local development uses the default mode and its independent local Supabase stack.
+
 ## Data migration and verification
 
 A fresh installation starts with the CRM schema and an empty database. An authorized migration rehearsal can restore a protected, separately supplied snapshot under `.local/snapshot/`. The private source records and manifest are deliberately excluded from the repository.
@@ -137,11 +147,11 @@ python3 scripts/smoke-local.py
 ## Security and operations
 
 - The `freelance_crm` schema is private. The browser uses a publishable key and an authenticated Edge Function; database credentials stay server-side.
-- The API validates the local owner identity and restricts writes through a scoped database role.
-- Automated outreach and follow-up sending are disabled. The dashboard monitors existing external workflows, and user-reviewed CRM actions update local records.
+- The API validates the configured owner identity and restricts writes through a scoped database role.
+- Automated outreach and follow-up sending are disabled. The dashboard monitors existing external workflows, and user-reviewed CRM actions update records in the explicitly selected environment.
 - Real CRM snapshots, credentials, local environment files, and Supabase CLI link state are excluded from Git.
 - Database migration and deployment are governed by the schema-freeze and owner-approval rules in [AGENTS.md](AGENTS.md).
 
 ## Project status
 
-The local standalone CRM is implemented and verified. Production deployment, migration cutover, and changes to existing scheduled workflows require a separate owner-approved plan.
+The local standalone CRM is implemented and verified. The hosted database migration reconciled all 668 source records across ten tables before the approved target freeze-setting update. Hosted authentication and the deployed Edge Function passed verification. Existing workflows have been redirected and resumed. Final scheduled-run verification and separately approved removal of the old portfolio schema remain pending.
