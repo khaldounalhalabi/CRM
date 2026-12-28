@@ -1,0 +1,16 @@
+{
+  "owner_display_name": "REPLACE with owner name",
+  "crm_project_ref": "REPLACE with approved project ref or local",
+  "crm_repository": "REPLACE with owner/repository",
+  "portfolio_evidence": ["REPLACE with approved portfolio or resume URL"],
+  "services": ["REPLACE with documented service or technology"],
+  "languages": ["REPLACE with confirmed working language"],
+  "freelance_markets": ["REPLACE with approved freelance markets"],
+  "direct_business_markets": ["REPLACE with approved direct-business markets"],
+  "market_rotation": "REPLACE with approved coverage and rotation",
+  "eligibility_and_channel_rules": "REPLACE with confirmed engagement constraints and channel restrictions",
+  "location_disclosure": "REPLACE with approved optional disclosure preference; required questions must be answered truthfully",
+  "draft_language": "REPLACE with approved default draft language",
+  "timezone": "REPLACE with IANA time zone",
+  "daily_shortlist_limit": 25
+}

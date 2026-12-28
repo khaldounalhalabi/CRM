@@ -12,7 +12,7 @@ import uuid
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 BASE = 'http://127.0.0.1:55421'
 CONTAINER = 'supabase_db_freelance-crm-local'
-CLI = '/home/linuxbrew/.linuxbrew/bin/supabase'
+CLI = 'supabase'
 
 
 def http(path, public, body=None, token=None, method='POST'):

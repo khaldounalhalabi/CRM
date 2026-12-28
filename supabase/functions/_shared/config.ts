@@ -46,15 +46,32 @@ const configuredDatabase = (() => {
     return null;
   }
 })();
-// These are the approved public frontend origins; no deployment-time secret is needed.
-const origins = new Set(
-  configuredDatabase?.hosted
-    ? [
-        "https://crm.khaldoun.site",
-        "https://crm-khaldounalhalabis-projects.vercel.app",
-      ]
-    : ["http://127.0.0.1:5173", "http://localhost:5173"],
-);
+// The original hosted installation retains its reviewed origins when no override is set.
+const originalHostedOrigins = [
+  "https://crm.khaldoun.site",
+  "https://crm-khaldounalhalabis-projects.vercel.app",
+];
+const origins = new Set((() => {
+  if (!configuredDatabase?.hosted) {
+    return ["http://127.0.0.1:5173", "http://localhost:5173"];
+  }
+  const approvedOrigins = Deno.env.get("CRM_ALLOWED_ORIGINS");
+  if (approvedOrigins === undefined) {
+    return new URL(supabaseUrl).hostname === "ufwbalwhmixefgtdijzp.supabase.co"
+      ? originalHostedOrigins
+      : [];
+  }
+  const values = approvedOrigins.split(",").map((value) => value.trim());
+  const valid = values.every((value) => {
+    try {
+      const url = new URL(value);
+      return url.protocol === "https:" && url.origin === value && !url.hostname.includes("*");
+    } catch {
+      return false;
+    }
+  });
+  return valid ? values : [];
+})());
 
 export const config = {
   supabaseUrl,

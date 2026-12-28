@@ -1,0 +1,9 @@
+# ChatGPT project and web setup
+
+1. Follow [SETUP.md](../../../SETUP.md) and obtain the approved private CRM profile. Create or reuse the owner's authorized project. Load the canonical project instructions, playbook, mandatory policies and reviewed profile context from the CRM repository. If file sources are unavailable, provide the relevant text and self-contained task prompt. Record the shared Git revision.
+2. Discover actual connected CRM SQL, Gmail, portfolio, web and optional research tools in the current account. Use the [capability checklist](generic.md); verify authorized read access, transactional behavior and readback in a disposable CRM before live writes. Supabase connector access alone is not evidence that operations share a transaction. Use free public research and verified professional evidence first.
+3. Exercise the three workflows manually using the reviewed prompts. If ChatGPT cannot provision the CRM or execute local commands, give the owner/authorized Codex or other agent the setup handoff and require verified results before live operation.
+4. When the owner approves, find the actual existing scheduled tasks and compare their identities, schedule and enabled state. Update only the approved saved self-contained prompt, preserve cadence/state, avoid duplicates, and verify next actual attempts and `automation_runs` readback. If scheduled tasks are unavailable, use manual runs.
+5. On a reviewed policy update, synchronize only changed canonical project files plus approved private context and task prompts. Check that the project sees the new revision. Never publish private sources or assume an upload changed the task instructions.
+
+Existing installations keep their own connection and permission choices; setup does not authorize creating an additional task, sending, billing or changing database permissions. See [verification](../verification.md).

@@ -1,0 +1,20 @@
+{
+  "project_id": "freelance-crm-production",
+  "api": {
+    "schemas": ["public", "graphql_public", "freelance_crm"]
+  },
+  "auth": {
+    "site_url": "https://crm.example.com",
+    "additional_redirect_urls": [
+      "https://crm.example.com",
+      "https://crm.example.com/auth/callback",
+      "https://crm.example.com/reset-password",
+      "https://crm-preview.example.com",
+      "https://crm-preview.example.com/auth/callback",
+      "https://crm-preview.example.com/reset-password"
+    ],
+    "enable_signup": false,
+    "enable_anonymous_sign_ins": false,
+    "email": { "double_confirm_changes": true }
+  }
+}

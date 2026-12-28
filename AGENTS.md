@@ -2,7 +2,7 @@
 
 ## Architecture and working directory
 
-- This is Khaldoun's standalone freelance CRM, in `/home/khaldoun/Projects/Frontend/CRM`.
+- This is the standalone freelance CRM repository. Use its checkout root, not a machine-specific path. For onboarding or acquisition, read [SETUP.md](SETUP.md) and [docs/acquisition/README.md](docs/acquisition/README.md), then load the owner's approved private installation profile.
 - Reuse the installed React/Vite, TypeScript, Tailwind CSS and shadcn dashboard-01 components in `frontend/`. Read relevant installed skills beneath `.agents/skills/` before changes.
 - Use Supabase Auth and the typed Supabase SDK for ordinary CRM reads and supported writes. The single-user CRM uses authenticated RLS with public signup and anonymous sign-in disabled. Keep database credentials out of browser code. Complex queries and critical workflows use focused Edge Functions with owner identity checks and restricted SQL access. No separate Node.js server. Database audit triggers handle primary dashboard mutations.
 - Update this file when confirmed architecture, setup, operational boundaries or project conventions change.
@@ -59,7 +59,7 @@ The dependency direction is `app` → `features` → `entities` → `shared`. A 
 - Separate request/auth handling, runtime configuration, domain validation, SQL queries and transaction logic. Keep reusable server modules in `supabase/functions/_shared/`. Reuse `serveCrm`, the scoped `crm_edge_api` role, parameterized SQL, transaction-local context and consistent error responses. Keep JWT verification, configured owner checks, allowed origins and database-target validation. Never ship service-role or database credentials to the browser.
 - Preserve the single-user authenticated RLS contract, disabled signup/anonymous sign-in, and existing operation-specific and column-specific grants. Keep protected history, settings, suppression and critical state transitions behind their approved operations. Do not grant broad CRUD access, bypass RLS, or move critical transactional operations into client-side sequences.
 - Dashboard audit activities are created by database triggers in the same transaction as the primary mutation. Direct SDK operations use the authenticated identity; focused Edge Function commands set the transaction-local audit context. Reuse those mechanisms and avoid manual duplicate dashboard audit inserts. Preserve explicit acquisition workflow/activity logs and historical audit records. Cascades must retain their existing audit and transaction semantics.
-- Preserve the authorized SQL access, existing grants and behavior of Codex, ChatGPT and scheduled acquisition workflows. Do not replace those access routes with browser credentials or change their permissions as a side effect of frontend changes. Any required permission or schema revision follows the database freeze and owner-approved migration pipeline below.
+- Preserve the authorized SQL access, existing grants and behavior of authorized AI providers and scheduled acquisition workflows. Do not replace those access routes with browser credentials or change their permissions as a side effect of frontend changes. Any required permission or schema revision follows the database freeze and owner-approved migration pipeline below.
 
 ### Naming and code quality
 
@@ -77,16 +77,16 @@ The dependency direction is `app` → `features` → `entities` → `shared`. A 
 
 ## Database environments and migration protection
 
-- Read and follow the acquisition project's `Strict-Database-Schema-Freeze.md` before every Supabase operation. Its location is `/home/khaldoun/Documents/ChatGPT/Catching a freelance project`.
-- The independent hosted `CRM` project (`ufwbalwhmixefgtdijzp`) and original `portfolio` project (`bmfgtfadddainejlcqmy`) are frozen production contracts. Use hosted CRM only for authorized routine CRM operations and the owner-approved production release. Development exclusively targets local Supabase. Source portfolio CRM is retained pending verified cutover and separate owner-reviewed cleanup; this repository pipeline must never target portfolio.
+- Read and follow `docs/acquisition/Strict-Database-Schema-Freeze.md` before every Supabase operation. Confirm the exact approved installation profile, project target and live policy.
+- Every independent hosted CRM is a frozen production contract. Use its dedicated approved target only for authorized routine CRM operations and the owner-approved production release. Development exclusively targets isolated local Supabase. Portfolio and other owners’ projects are outside the CRM pipeline.
 - Use the independent local Supabase configuration for development. Never use `--linked`, remote `db push`, production credentials, or deployment commands for local development. Confirm targets before every mutation. Hosted deployment and structural changes are executed exclusively by the owner-approved PR/main pipeline.
-- Codex and ChatGPT may independently prepare migrations, code, tests and documentation on a separate branch and open reviewable PRs without prior approval. Include exact SQL, affected objects, SHA-256, compatibility, validation and rollback. Test on disposable local/synthetic data. No direct production schema changes via Supabase MCP, SQL, CLI, dashboard or API.
-- Khaldoun's review and merge of the exact PR revision into `main` is the production approval for its code, migrations and hosted configuration. The owner must also register the exact SHA-256 digests in the owner-controlled `CRM_APPROVED_MIGRATIONS` Actions variable before merge. The pipeline verifies all canonical migration files against this allowlist; native Supabase CLI reconciles migration history. All schema freeze and acquisition safeguards continue to apply.
+- Authorized AI agents may independently prepare migrations, code, tests and documentation on a separate branch and open reviewable PRs without prior approval. Include exact SQL, affected objects, SHA-256, compatibility, validation and rollback. Test on disposable local/synthetic data. No direct production schema changes via Supabase MCP, SQL, CLI, dashboard or API.
+- The owner’s review and merge of the exact PR revision into `main` is the production approval for its code, migrations and hosted configuration. The owner must also register the exact SHA-256 digests in the owner-controlled `CRM_APPROVED_MIGRATIONS` Actions variable before merge. The pipeline verifies all canonical migration files against this allowlist; native Supabase CLI reconciles migration history. All schema freeze and acquisition safeguards continue to apply.
 - Keep real record exports, owner credentials, local environment files, and CLI link state out of Git and logs. Preserve IDs, timestamps, relationships, and historical records. Never import portfolio application tables or production Auth credentials.
 
 ## Acquisition workflow boundaries
 
-- Follow the upstream project instructions, playbook, continuous improvement, zero-spending, free-first discovery, business prospecting, follow-up, and reliability policies in the acquisition project directory.
+- Follow the canonical [acquisition policies](docs/acquisition/README.md), including the workflow templates and the private installation profile. ChatGPT, Codex, Claude Code, Claude web and other agents use the same rules.
 - Dashboard workflow monitoring is read-only. Reuse Daily Freelance Leads, Business Automation Prospects, and Freelance Client Replies. No duplicate workflows. Propose workflow changes through PRs; exact live scheduler/configuration changes require owner-approved activation.
 - Maintain manual approval for external outreach, follow-ups, settings changes, irreversible actions and spending. Automatic sending and follow-ups remain disabled.
 - Take Gmail as the source for actual correspondence. Distinguish drafts/proposals from verified sends and replies. Preserve suppression, shared shortlist limits and CRM history. Update existing records transactionally and verify results.
@@ -94,41 +94,27 @@ The dependency direction is `app` → `features` → `entities` → `shared`. A 
 ## Verification
 
 - Build and lint the frontend. Verify local Edge Function authentication, transaction behavior, deduplication, record readback, and migration reconciliation before reporting completion.
-- Check the current local Supabase CLI help before using commands. Installed CLI: `/home/linuxbrew/.linuxbrew/bin/supabase`.
+- Check the installed Supabase CLI version and current help before using commands. The CLI must be available on PATH.
 - Record progress and blockers accurately. Verify all three existing scheduled workflows in hosted CRM before any old-schema removal.
 
-## Current local setup
+## Local setup
 
-- Supabase project ID `freelance-crm-local`, local API `http://127.0.0.1:55421`, local Postgres port `55422`, Studio port `55423`, frontend `http://127.0.0.1:5173`.
-- Preserve the historical local-only baseline `supabase/proposals/001_crm_baseline.sql` (SHA-256 `a2a7799cbf35d17b131a187218a3abcdb5bde477d424780fcd9f527712999ace`). The active migration directory begins with the exact deployed hosted baseline `20261226184934_hosted_crm_baseline.sql` so fresh development databases and hosted CRM share one migration history. If an existing local database still has version `20261226153237`, preserve its data and volumes; use an authorized fresh local restore from the protected snapshot when needed. Never repair its ledger or reset real records to force reconciliation.
-- A read-only source capture is protected under `.local/snapshot/`; use `scripts/restore-snapshot.py` to reconcile it and `scripts/setup-local-owner.py` to initialize the separate local Auth account. Never commit or print the snapshot or local credentials.
-- The refactor organizes CRM UI under `frontend/src/entities/` and `frontend/src/features/`, with shadcn primitives under `frontend/src/shared/ui/`. The focused Edge Functions and compatibility route are under `supabase/functions/`.
-
-## Verified implementation status (2026-12-26)
-
-- The approved local baseline was restored twice from clean instances. All ten source table fingerprints match 668 real CRM records; 37 constraints and 26 indexes match the source catalog. Final disposable API test cleanup also reconciled successfully.
-- Local Auth owner, private scoped Edge Function, dashboard management screens and monitoring-only workflow views are working. Build, lint, six acquisition regression tests, local API smoke checks and browser navigation checks passed.
-- See `docs/local-migration-verification.md` for the acceptance evidence, limitations and future cutover dependencies. Re-run verification after changing the implementation. Preserve the explicit connection safeguards and protected snapshot.
-
-## Hosted CRM cutover (2026-12-27)
-
-- Hosted Supabase project `ufwbalwhmixefgtdijzp` has the separately approved exact baseline `supabase/proposals/002_hosted_crm_baseline.sql` (SHA-256 `372828520eb48dd6848e4553d5e837f0da65fed0cdbb32b6fd3e2d0048e6153a`), independently authenticated owner and deployed CRM Edge Function.
-- The frontend is deployed at `https://crm.khaldoun.site` with the production Vercel environment configuration. Authorized frontend origins are the custom domain and `https://crm-khaldounalhalabis-projects.vercel.app`. Owner credentials are protected in `.local/hosted-owner-login.json`. Use standard development mode with the local Supabase stack and `.env.development.local`. Keep the local server stopped unless needed for development.
-- Final verified source snapshot contains 668 records across ten tables. All table fingerprints matched on import; the approved target freeze setting was updated afterward. Three existing tasks now target hosted CRM and are enabled at their original schedules. Scheduled-run checks remain pending before source removal.
+- Use the independent local Supabase project ID `freelance-crm-local`, API `http://127.0.0.1:55421`, local Postgres port `55422`, Studio port `55423`, frontend `http://127.0.0.1:5173`. Check the ports and volumes before startup. See [SETUP.md](SETUP.md) and [README.md](README.md).
+- Preserve the canonical migration history. The historical local-only baseline `supabase/proposals/001_crm_baseline.sql` is evidence; current fresh local installations use `supabase/migrations/`. Never repair ledger history or reset real records to force reconciliation. Historical snapshot/verification reports describe the original installation and are not onboarding data.
+- `scripts/setup-local-owner.py` initializes a separate local Auth account. Keep `.local/`, protected snapshots, local Auth credentials and CLI link state out of Git. Do not copy the original owner's records into a fresh installation.
 
 ## Supabase deployment pipeline
 
-- `.github/workflows/deploy-supabase.yml` runs automatically on owner pushes to `main`. Keep the workflow simple: install frontend dependencies, run lint and the TypeScript/Vite build, run native `supabase db push`, then run native `supabase functions deploy --prune`. Explicitly target `ufwbalwhmixefgtdijzp`. Agents must not merge PRs, push directly to main, or deploy directly. Only Khaldoun reviews and merges PRs.
-- Keep `supabase/migrations/` identical to the canonical hosted migration history, starting with the already-recorded baseline `20261226184934_hosted_crm_baseline.sql`. Never modify applied migration SQL or repair migration history. Keep the owner-controlled digest verification and native Supabase migration reconciliation. Do not reintroduce migration-staging scripts, whole-project config diff checks or redundant release steps.
-- Configure the existing Actions secrets `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`. Keep the existing hosted `CRM_OWNER_ID` secret, default JWT verification and the approved frontend origins. `--prune` makes an absent local Edge Function a deployment removal; include function removals and caller compatibility in owner review. The hosted Auth/Data API configuration has already been applied; retain `supabase/hosted-release.json` as the reviewed configuration record. Propose any future required configuration change explicitly through the owner-approved PR pipeline.
+- `.github/workflows/deploy-supabase.yml` runs only on approved owner pushes to main. The existing original deployment keeps its exact owner/repository/target safeguards; independent installations configure `CRM_DEPLOY_REPOSITORY`, `CRM_DEPLOY_OWNER` and `CRM_DEPLOY_PROJECT_REF` to their dedicated target. The workflow rejects protected original targets from forks. Agents never merge, directly push to main, or deploy directly.
+- Validate frontend build/lint, exact owner-approved `CRM_APPROVED_MIGRATIONS` digests, native CLI migration reconciliation, and target before deploying. Keep all applied migrations unchanged. Never disable digest verification or rewrite history.
+- Configure the Actions secrets `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`, the hosted `CRM_OWNER_ID`, default JWT verification and exact `CRM_ALLOWED_ORIGINS` for independent installations. Use `supabase/hosted-release.example.json` as a reference for an installation-specific reviewed Auth/Data API configuration; retain the historical original `supabase/hosted-release.json` as release evidence. `--prune` removes absent functions, so review removals and caller compatibility. Any hosted configuration/schema changes follow the owner-approved release procedure.
 
 ## Autonomous pull request contributions
 
-- Use a separate branch in `khaldounalhalabi/CRM`; Codex, ChatGPT and existing scheduled acquisition tasks may independently open or update reviewable PRs for CRM features, database migrations, Edge Functions, tests, and acquisition workflow improvements. Search for duplicate PRs and retain a stable improvement key. No permission is needed to prepare or open a PR.
-- Include evidence, exact scope and files, actual tests, dashboard/workflow compatibility, security, cost, rollback, and migration SHA-256 digests. The repo is public; do not include private customer records, correspondence, secrets, or sensitive acquisition operating material. Propose sanitized changes to private workflow sources and include synchronization/activation instructions.
-- Khaldoun alone reviews and merges PRs, triggering the existing main-branch CI deployment. Agents may verify the actual results after merge and record them in the CRM; no direct Supabase schema execution, self-approval, direct main pushes or direct deployments. Maintain the zero-spending, outreach and scheduler safeguards.
+- Use a separate branch in the approved CRM repository; authorized agents may independently open or update reviewable PRs for CRM features, migrations, functions, tests and acquisition workflow improvements. Search for duplicates and retain a stable improvement key.
+- Include evidence, exact scope and files, actual tests, dashboard/workflow compatibility, security, cost, rollback, and migration SHA-256 digests. The upstream repository is public; do not include private records, correspondence, secrets or sensitive operating material. Propose sanitized changes with private synchronization/activation instructions.
+- The owner alone reviews and merges PRs and registers approved digest values. Verify actual CI outcomes and CRM results when approved. No direct schema execution, self-approval, main pushes or direct deployments by agents. Preserve zero-spending, manual outreach and existing schedule safeguards.
 
-## Refactor verification (local proposal)
+## Historical verification
 
-- The authenticated Data API/audit migration has been tested on an isolated local stack and against both baseline definitions on synthetic PGlite data. The hosted migration ledger now records that migration and its canonical baseline. The reviewed hosted configuration was applied on the owner-merged release; the former whole-project diff failed on unrelated remote-only properties before function deployment.
-- See `docs/production-refactor-verification.md` for the precise scope and release dependencies. Preserve existing agent access and verify all scheduled workflows before retiring compatibility endpoints.
+- [Local migration verification](docs/local-migration-verification.md) and [production refactor verification](docs/production-refactor-verification.md) document checks of the original installation. Re-run applicable tests using disposable synthetic data for a new installation. Preserve existing agent access and verify scheduled workflows before retiring compatibility endpoints or any old schema.

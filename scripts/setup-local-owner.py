@@ -11,7 +11,7 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 LOCAL_API = 'http://127.0.0.1:55421'
 EMAIL = 'owner@crm.example'
-CLI = '/home/linuxbrew/.linuxbrew/bin/supabase'
+CLI = 'supabase'
 
 
 def private_write(path, text):

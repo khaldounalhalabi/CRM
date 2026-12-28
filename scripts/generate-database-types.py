@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-CLI = shutil.which('supabase') or '/home/linuxbrew/.linuxbrew/bin/supabase'
+CLI = 'supabase'
 OUTPUT = ROOT / 'supabase' / 'functions' / '_shared' / 'database.types.ts'
 
 

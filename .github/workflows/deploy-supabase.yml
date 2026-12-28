@@ -14,10 +14,13 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.repository == 'khaldounalhalabi/CRM' && github.actor == 'khaldounalhalabi' && github.triggering_actor == 'khaldounalhalabi'
+    if: >-
+      (github.repository == 'khaldounalhalabi/CRM' && github.actor == 'khaldounalhalabi' && github.triggering_actor == 'khaldounalhalabi') ||
+      (github.repository != 'khaldounalhalabi/CRM' && vars.CRM_DEPLOY_REPOSITORY == github.repository && vars.CRM_DEPLOY_OWNER != '' && github.actor == vars.CRM_DEPLOY_OWNER && github.triggering_actor == vars.CRM_DEPLOY_OWNER)
     runs-on: ubuntu-latest
     env:
       SUPABASE_TELEMETRY_DISABLED: '1'
+      CRM_DEPLOY_PROJECT_REF: ${{ github.repository == 'khaldounalhalabi/CRM' && 'ufwbalwhmixefgtdijzp' || vars.CRM_DEPLOY_PROJECT_REF }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,10 +41,20 @@ jobs:
         env:
           CRM_APPROVED_MIGRATIONS: ${{ vars.CRM_APPROVED_MIGRATIONS }}
         run: python3 scripts/verify-approved-migrations.py
+      - name: Verify deployment target
+        run: |
+          if [[ ! "$CRM_DEPLOY_PROJECT_REF" =~ ^[a-z0-9]{20}$ ]]; then
+            echo 'Invalid or missing dedicated CRM project reference.' >&2
+            exit 1
+          fi
+          if [[ "$CRM_DEPLOY_PROJECT_REF" == 'bmfgtfadddainejlcqmy' || ( "$GITHUB_REPOSITORY" != 'khaldounalhalabi/CRM' && "$CRM_DEPLOY_PROJECT_REF" == 'ufwbalwhmixefgtdijzp' ) ]]; then
+            echo 'Refusing to target a protected or unrelated project.' >&2
+            exit 1
+          fi
       - name: Deploy database and functions
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         run: |
-          supabase db push --remote=ufwbalwhmixefgtdijzp --skip-vault --yes
-          supabase functions deploy --remote=ufwbalwhmixefgtdijzp --use-api --prune --yes
+          supabase db push --remote="$CRM_DEPLOY_PROJECT_REF" --skip-vault --yes
+          supabase functions deploy --remote="$CRM_DEPLOY_PROJECT_REF" --use-api --prune --yes
