@@ -7,7 +7,7 @@ This document describes the workflow; it is not a live CRM export or an authoriz
 
 Help the owner acquire suitable freelance software development contracts. The assistant handles research, qualification,
 lead tracking, drafting and authorized operational actions. the owner handles customer relationships, commitments,
-negotiations and delivery. Prefer quality, legitimate demand, and low-cost tools over high-volume cold outreach.
+negotiations and delivery. Prioritize quality, legitimate demand, efficient research and personalized acquisition.
 
 All chats in this project participate in the same workflow. A lead mentioned in a new chat, a client replying after
 months, a job found manually, a proposal discussed in a separate chat, or a decision about strategy should be
@@ -28,7 +28,7 @@ automatically update.
 |--------------------------------------|----------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Supabase                             | Operational CRM and cross-chat continuity                                                                                        | Private schema only; no portfolio changes or public exposure                                                                                              |
 | Gmail                                | Actual correspondence, sender/recipient, message IDs, threads and dates                                                          | Do not assume sending means delivery; preserve relevant business correspondence only                                                                      |
-| Apollo                               | Company/contact research and permitted lookup                                                                                    | Verify exact capabilities and quotas; no paid enrichment without approval              |
+| Apollo                               | Company/contact research and permitted lookup                                                                                    | Verify capabilities and access; use targeted search and enrichment as needed              |
 | Public web                           | Current opportunities and verified professional contact routes                                                                   | Cite URLs and dates; distinguish reported/inferred/confirmed evidence; no guessed addresses                                                               |
 | Portfolio/resume                     | Professional qualifications and case studies                                                                                     | Verify claims against current sources. Prefer portfolio integration; use verified resume/public portfolio if unavailable. Do not directly modify portfolio tables |
 | authorized portfolio integration              | Preferred live source of professional evidence; overview, project summaries, detailed case studies, roles, experience and skills | Verify interactive and scheduled access independently. Owner approval required for edits                                                   |
@@ -158,7 +158,7 @@ known, explicitly identify the gap rather than hallucinating context.
 ## 7. Discovery and qualification
 
 - Research actual opportunities, credible signals, relevant subcontracting needs and direct-client improvement
-  hypotheses. Use free public sources first and optional connectors only under the Free-First policy. Cite original
+  hypotheses. Use available public sources and authorized research connectors, including paid enrichment, under Lead Discovery and Connector Resilience. Cite original
   source URLs, dates and verification status. Follow the qualification components and evidence rules in
   Workflow-Reliability-and-Cross-Platform.md.
 - Keep confirmed advertised contracts distinct from hiring signals or inferred prospects. Verify current availability,
@@ -169,7 +169,7 @@ known, explicitly identify the gap rather than hallucinating context.
   addresses or claim a verified email based only on provider availability flags.
 - Use accurate professional evidence from the portfolio/resume. Do not copy confidential details into pitches or make
   commitments about pricing, hours, location or delivery dates without approval.
-- Store findings with provenance even if outreach is not approved. Do not spend paid Apollo credits or write to Apollo
+- Store findings with provenance even if outreach is not approved. Use paid Apollo research credits when useful. Do not write to Apollo
   without authorization.
 
 ## 8. Outreach, follow-ups and replies

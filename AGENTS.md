@@ -87,8 +87,9 @@ The dependency direction is `app` → `features` → `entities` → `shared`. A 
 ## Acquisition workflow boundaries
 
 - Follow the canonical [acquisition policies](docs/acquisition/README.md), including the workflow templates and the private installation profile. ChatGPT, Codex, Claude Code, Claude web and other agents use the same rules.
+- Use available authorized research tools, including paid and metered searches and enrichment, as needed for customer acquisition. Maintain efficient public-source fallback when optional connectors are absent.
 - Dashboard workflow monitoring is read-only. Reuse Daily Freelance Leads, Business Automation Prospects, and Freelance Client Replies. No duplicate workflows. Propose workflow changes through PRs; exact live scheduler/configuration changes require owner-approved activation.
-- Maintain manual approval for external outreach, follow-ups, settings changes, irreversible actions and spending. Automatic sending and follow-ups remain disabled.
+- Maintain manual approval for external outreach, follow-ups, settings changes and irreversible actions. Automatic sending and follow-ups remain disabled.
 - Take Gmail as the source for actual correspondence. Distinguish drafts/proposals from verified sends and replies. Preserve suppression, shared shortlist limits and CRM history. Update existing records transactionally and verify results.
 
 ## Verification
@@ -113,7 +114,7 @@ The dependency direction is `app` → `features` → `entities` → `shared`. A 
 
 - Use a separate branch in the approved CRM repository; authorized agents may independently open or update reviewable PRs for CRM features, migrations, functions, tests and acquisition workflow improvements. Search for duplicates and retain a stable improvement key.
 - Include evidence, exact scope and files, actual tests, dashboard/workflow compatibility, security, cost, rollback, and migration SHA-256 digests. The upstream repository is public; do not include private records, correspondence, secrets or sensitive operating material. Propose sanitized changes with private synchronization/activation instructions.
-- The owner alone reviews and merges PRs and registers approved digest values. Verify actual CI outcomes and CRM results when approved. No direct schema execution, self-approval, main pushes or direct deployments by agents. Preserve zero-spending, manual outreach and existing schedule safeguards.
+- The owner alone reviews and merges PRs and registers approved digest values. Verify actual CI outcomes and CRM results when approved. No direct schema execution, self-approval, main pushes or direct deployments by agents. Preserve manual outreach and existing schedule safeguards.
 
 ## Historical verification
 

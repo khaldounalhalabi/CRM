@@ -41,6 +41,19 @@ class PromptTests(unittest.TestCase):
         self.assertIn("DISCOVERY EXECUTION ORDER", prompts[TASKS[0]])
         self.assertNotIn("DISCOVERY EXECUTION ORDER", prompts[TASKS[2]])
 
+    def test_tool_use_and_fallback_in_saved_prompts(self):
+        prompts = render_prompts(ROOT / "docs/acquisition/Automation-Prompts.md", PROFILE, "a" * 40)
+        for task, prompt in prompts.items():
+            with self.subTest(task=task):
+                normalized = " ".join(prompt.split())
+                self.assertIn("paid, credit-consuming and metered operations", normalized)
+                self.assertIn("another authorized source or public research", normalized)
+                self.assertIn("automatic_sending and automatic_follow_ups must remain false", normalized)
+                self.assertNotIn("paid_enrichment must remain false", normalized)
+                self.assertNotIn("zero incremental cost", normalized)
+                self.assertNotIn("free public research only", normalized)
+                self.assertNotIn("Zero-spending", normalized)
+
     def test_unrecognized_fields_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "profile.json"

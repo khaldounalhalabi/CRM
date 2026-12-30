@@ -9,7 +9,7 @@ The independent CRM uses the private `freelance_crm` schema for the dashboard an
 ## 2. Routine database operations
 
 - Read and inspect the actual schema, constraints, permissions and live `schema_change_policy` before database work.
-- Perform authorized routine row reads and writes using the current schema, including CRM bookkeeping and workflow logs. Verify writes, preserve privacy and follow all outreach, retention, spending and scheduler controls.
+- Perform authorized routine row reads and writes using the current schema, including CRM bookkeeping and workflow logs. Verify writes, preserve privacy and follow all outreach, retention and scheduler controls.
 - Diagnose errors and use compatible queries. If a structural change is needed, stop the affected live step and prepare an improvement PR; continue independent safe work.
 
 ## 3. PR-only development and production release
@@ -26,4 +26,4 @@ Never execute production DDL or indirectly change schema objects (including tabl
 
 ## 5. Verification and recovery
 
-Verify the reviewed PR, merge commit, actual pipeline outcome, migrated schema/permissions and affected functionality. Record the PR URL and verified results in existing CRM activities. A draft or merged PR is not evidence that deployment succeeded. If tools, credentials or checks are unavailable, preserve the proposal and report the blocker; do not make a direct production change. Live configuration, schedules, prompts and outreach remain subject to explicit authorization for the exact change. Additional monetary budget remains zero.
+Verify the reviewed PR, merge commit, actual pipeline outcome, migrated schema/permissions and affected functionality. Record the PR URL and verified results in existing CRM activities. A draft or merged PR is not evidence that deployment succeeded. If tools, credentials or checks are unavailable, preserve the proposal and report the blocker; do not make a direct production change. Live configuration, schedules, prompts and outreach remain subject to explicit authorization for the exact change.

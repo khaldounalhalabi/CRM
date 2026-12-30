@@ -7,7 +7,7 @@ Read the [root setup guide](../../SETUP.md) for a new installation. Use an owner
 | [Project instructions](Project-Instructions-v3.txt) | Bootstrap and mandatory operating rules |
 | [Freelance Autopilot Playbook](Freelance-Autopilot-Playbook.md) | Daily work, dossier, CRM and correspondence |
 | [Strict database schema freeze](Strict-Database-Schema-Freeze.md) | Required before every Supabase operation |
-| [Free-first discovery](Free-First-Lead-Discovery-and-Connector-Resilience.md) | Zero-spending and connector resilience |
+| [Lead discovery and connector resilience](Lead-Discovery-and-Connector-Resilience.md) | Effective research, paid tool use and independent fallback |
 | [Business automation prospects](Business-Automation-Prospects-Addendum.md) | Direct-business workflow |
 | [Direct-client acquisition strategy](Direct-Client-Acquisition-Strategy.md) | Buyer fit, channel and disclosure rules |
 | [Follow-up and replies](Follow-Up-Queue-and-Reply-Management.md) | Queue eligibility and reconciliation |

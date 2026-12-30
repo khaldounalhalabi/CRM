@@ -10,10 +10,10 @@ suitable unanswered inquiries do not disappear from the standalone CRM dashboard
 internal review item, not permission to contact anyone.
 
 Read and comply with Strict-Database-Schema-Freeze.md,
-Free-First-Lead-Discovery-and-Connector-Resilience.md, Business-Automation-Prospects-Addendum.md,
+Lead-Discovery-and-Connector-Resilience.md, Business-Automation-Prospects-Addendum.md,
 Project-Instructions-v3.txt and Freelance-Autopilot-Playbook.md. Before any Supabase operation read the schema freeze
 and consult the live `schema_change_policy`. Use only the existing private `freelance_crm` tables in Supabase project
-identified in the installation profile. No direct DDL, schema, permission or portfolio changes, or paid operations. Authorized AI agents may propose migrations and workflow improvements via owner-reviewed CRM GitHub PRs. Additional budget is zero. Keep `automatic_sending` and `automatic_follow_ups` false unless the owner
+identified in the installation profile. No direct DDL, schema, permission or portfolio changes. Authorized AI agents may propose migrations and workflow improvements via owner-reviewed CRM GitHub PRs. Keep `automatic_sending` and `automatic_follow_ups` false unless the owner
 explicitly authorizes a separate change. Approval of this policy is not blanket sending authority.
 
 ## 2. Queue creation and timing
@@ -114,5 +114,5 @@ follow-ups or managing the acquisition workflow. After every verified outreach, 
 first review after five recipient business days, a second after seven further business days only if justified, maximum
 two. Respect holidays, suppressions, human replies, prior promises, applicable channel rules and opt-outs. Reconcile
 against Gmail and the existing CRM before any proposed or authorized send. Proposed queue items are not sending
-authorization; automatic sending and automatic follow-ups remain disabled. Never change the schema, spend money or
+authorization; automatic sending and automatic follow-ups remain disabled. Never change the schema or
 create duplicate automations. Verify all CRM writes.

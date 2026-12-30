@@ -10,7 +10,7 @@ Search public first-party pages, founder posts, launch directories, incubator li
 
 Verify the decision-maker's name and current role when possible and independently verify the professional route and its purpose. Never guess an email or infer consent from publication. Keep cases without a suitable route research-only. Prefer direct professional contact or buyer-invited applications. Use a team route when its purpose and buyer demand are verified. Exclude cold advertising to Germany through email, DM and support forms. Retain invited procurement, supplier intake and consented introductions where a specific opportunity exists. Elsewhere follow applicable outreach rules. Preserve CRM and Gmail deduplication and suppression checks.
 
-Use targeted connector lookups to fill gaps. Confirm the exact operation, entitlement, remaining free allowance and absence of overage before use. Examples include Apollo no-credit searches, LinkedIn role verification, approved zero-incremental-cost Clay enrichment and narrowly scoped TinyFish research. Continue with free public sources when entitlement is uncertain. Purchases, Apollo contact saves, enrollment and sending require applicable explicit authorization.
+Use targeted connector lookups to fill gaps, including paid Apollo search and enrichment, LinkedIn role verification, Clay enrichment, Composio-connected research and narrowly scoped TinyFish research. Confirm the operation and account access. When a tool is unavailable, switch to another authorized source or public research. Apollo contact saves, enrollment and sending require applicable explicit authorization.
 
 For each outreach-ready case, document the buyer, timing, dated evidence, specific service or outcome, portfolio match, eligibility, verified permitted route and concise personalized draft. Mark inferred benefits as hypotheses and include a validation question and measurable outcome. Distinguish named contacts from verified routes. Save qualified cases within the shared ceiling and read back early CRM checkpoints.
 
@@ -18,7 +18,7 @@ If the approved profile specifies a location-disclosure preference, honor it for
 
 After the schema-policy read, read the live acquisition_strategy key alongside existing safety settings. If the strategy row is missing or unreadable, record that condition and use the approved embedded supplement where available, subject to existing safety, admission and recovery checks. Preserve existing safeguards and keep automatic sending and follow-ups disabled.
 
-Track unique qualified direct buyers, verified named decision-makers, verified permitted routes, actual human replies, meetings, proposals and wins. Separate research-only and outreach-ready cases. Report generic registrations excluded, source and market coverage, and cost limitations. Favor relevance within the existing ceiling.
+Track unique qualified direct buyers, verified named decision-makers, verified permitted routes, actual human replies, meetings, proposals and wins. Separate research-only and outreach-ready cases. Report generic registrations excluded, source and market coverage, and observed tool usage and material access limitations. Favor relevance within the existing ceiling.
 
 ## Activation and verification
 

@@ -11,20 +11,19 @@ The approved independent Supabase CRM, private `freelance_crm`, stores verified 
 | Operation                     | Preferred route                                               | Recovery route                                                                                                   |
 |-------------------------------|---------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------|
 | Discovery                     | Built-in web search and original business/employer pages      | Authorized browser for public pages, alternate official sources, local-language queries and relevant directories |
-| Optional incremental research | Confirmed zero-cost authorized connector operation            | Skip optional tool and continue baseline; direct-client research uses public web only                            |
+| Optional incremental research | Effective authorized connector operation, including paid enrichment            | Continue either discovery task via other authorized tools and original public evidence                            |
 | Portfolio match               | Live portfolio overview/list and detailed matching case study | Verified public portfolio/resume; record retrieval date and limitations                                          |
 | CRM                           | Authorized Supabase SQL connector                             | Another already configured authorized private SQL access, if available; otherwise structured provisional handoff |
 | Correspondence                | Direct Gmail search and thread reads                          | Authorized Gmail browser when available; otherwise hold outreach and queue changes, retain handoff               |
 | Scheduling                    | Existing approved provider schedules with self-contained instructions       | Manual agent recovery using the matching task template; no duplicate scheduled tasks                             |
 
 Discover live capability and connection status at each start. A tool name does not prove a valid connection,
-permissions, pricing or scheduled availability. Check a small substantive read where warranted. Use native and free
-routes first. Never enable billing, use unconfirmed credit operations, bypass restrictions, store credentials or
-transfer CRM data to a new provider.
+permissions, pricing or scheduled availability. Check a small substantive read where warranted. Choose the most effective available research route, including paid or metered operations. Switch sources when a tool
+is unavailable or fails. Respect access restrictions and protect credentials and CRM data.
 
 ## Discovery and qualification
 
-Daily Freelance Leads targets advertised contract roles, agency subcontracting and credible hiring and product signals in the profile’s freelance markets. Business Automation Prospects searches the distinct direct-business markets. Both share the positive numeric live CRM ceiling. Continue in batches and admit every genuinely qualified prospect as time and free verification allow. Use the live CRM time zone and count same-day admissions. No per-task caps or reserved quotas.
+Daily Freelance Leads targets advertised contract roles, agency subcontracting and credible hiring and product signals in the profile’s freelance markets. Business Automation Prospects searches the distinct direct-business markets. Both share the positive numeric live CRM ceiling. Continue in batches and admit every genuinely qualified prospect as time and verification capacity allow. Use the live CRM time zone and count same-day admissions. No per-task caps or reserved quotas.
 
 Expand direct-client coverage beyond large enterprises and procurement portals: newly launched/bootstrapped startups,
 non-technical founders, growing SMEs and traditional firms in local services, clinics, logistics, property,

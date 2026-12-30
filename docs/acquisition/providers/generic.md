@@ -5,16 +5,16 @@ Use this guide for any AI provider, including a new Kimi or other agent installa
 | Capability | Minimum verified behavior | If unavailable |
 | --- | --- | --- |
 | Instructions/files | Read canonical policy revision and approved profile; use self-contained reviewed task prompt when files are absent. | Owner supplies the relevant documents or delegates setup to an authorized agent. |
-| Current public research | Search and retrieve original web evidence with dates and URLs using authorized free routes. | Ask for source material or preserve a provisional research handoff. |
+| Current public research | Search and retrieve original web evidence with dates and URLs using authorized available routes. | Ask for source material or preserve a provisional research handoff. |
 | CRM read | Confirm exact dedicated project reference, private schema, freeze setting, live safety settings and relevant constraints. | Continue independent public research and safe correspondence reads; hold affected CRM writes/outreach. |
 | CRM write and transaction | Authorized existing private SQL operations, parameterized row writes, transactional lock/check/insert in one transaction, conflict-safe deduplication and readback. | Use provisional handoff; separate MCP calls do not prove a shared transaction. Never substitute broad unrestricted permissions or modify schema. |
 | Gmail | Read actual original sent/received threads and IDs; verify reply, hard bounce, suppression and follow-up evidence. | Hold affected reply/queue and outreach actions; preserve recoverable handoff. |
 | Portfolio | Retrieve approved current portfolio details or dated verified public/resume fallback. | Label limitations; do not make unsupported claims. |
 | Git/PR | Inspect branch and duplicate PRs, propose isolated tested changes, never self-approve or merge. | Prepare exact patch/evidence privately for an authorized agent. |
 | Scheduling | Discover native jobs, account capability and exact enabled state. Approved schedule has correct timezone, unique task/occurrence and enough access for unattended work. | Manually run reviewed templates; no invented background activity or duplicate scheduler. |
-| Cost and access | Verify actual plan entitlements, transaction behavior, remaining quota, tool permissions and free operation. | Skip optional operations when cost or permission unknown, continue free public baseline. |
+| Research tool access | Verify account entitlement, permissions, supported operations and actual availability. Authorized paid and metered research can be used as needed. | Switch to other authorized tools or public primary sources. |
 
-Report each capability as verified, unavailable or pending with evidence and date. Require the owner's explicit approval before transferring private CRM data to a new AI provider, connecting a service, modifying live settings/schedule or sending anything. Keep credentials outside prompts and Git. No automated sends, follow-ups, billing or direct database changes.
+Report each capability as verified, unavailable or pending with evidence and date. Require the owner's explicit approval before transferring private CRM data to a new AI provider, connecting a service, modifying live settings/schedule or sending anything. Keep credentials outside prompts and Git. No automated sends, follow-ups or direct database changes.
 
 ## Onboard a new agent
 

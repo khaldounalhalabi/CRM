@@ -8,7 +8,7 @@ Read `AGENTS.md`, the [project instructions](docs/acquisition/Project-Instructio
 
 Ask for the owner's repository, dedicated Supabase project (or isolated local rehearsal), portfolio/resume evidence, documented services, markets for each search, languages, eligibility limits, CRM time zone, daily shortlist ceiling, communication preferences and desired workflow schedules. Use the [profile example](docs/acquisition/profile.example.json) to prepare `.local/acquisition-profile.json`, a Git-ignored private file. The owner verifies the profile before execution. Put no keys, passwords, mailbox exports, lead records or correspondence in it. Store secrets separately in authorized connectors, protected Actions secrets and local environment files. A web-only agent can guide the owner or an authorized local agent through the commands using the same profile contract; never claim an installation or write it cannot verify.
 
-Keep the default incremental budget at zero. Verify current account entitlements before activating any hosting, optional integration, schedule, API or overage. Record missing capabilities and use the manual routes where available.
+Verify account access and supported operations before activating hosting, integrations or schedules. Acquisition may use authorized paid and metered research operations as needed. Record missing capabilities and continue with available public and alternative sources.
 
 ## 2. Establish the CRM
 
@@ -33,7 +33,7 @@ The canonical migrations establish the CRM schema. They do not automatically pop
 | `schema_change_policy` | `{"enabled":true,"change_route":"github_pr_only","explicit_owner_approval_required":true,"rule":"Authorized routine rows and read-only inspection; owner-approved PR/main CI only for hosted structural changes; no direct DDL."}`. The owner confirms it explicitly; no direct structural changes. |
 | `automatic_sending` | `false` |
 | `automatic_follow_ups` | `false` |
-| `paid_enrichment` | `false` |
+| `paid_enrichment` | `true` (legacy compatibility setting for agents that still read it). |
 | `daily_shortlist_limit` | Owner-approved positive integer, shared across both searches; choose a modest value for rehearsal. |
 | `timezone` | Owner-approved valid IANA zone from the profile. |
 | `follow_up_policy` | Owner-approved JSON expressing the five- and seven-business-day review intervals, max two and manual sending restrictions. |
